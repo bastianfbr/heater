@@ -1,0 +1,4 @@
+#!/bin/sh
+title=$(head -n 1 "$1")
+case $title in "Merge "*) exit 0 ;; esac
+exec sh "$(git rev-parse --show-toplevel)/scripts/check-title.sh" "$title"
