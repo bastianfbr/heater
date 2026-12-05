@@ -2,7 +2,7 @@
 
 Application de bureau pour piloter **en local** un chauffage soufflant Philips
 CX3120/01, sans cloud. Projet personnel, un seul appareil. La bibliothèque est
-en C# / .NET 11 ; l'interface sera un volet WinUI 3 près de l'horloge Windows.
+en C# / .NET 11 ; l'interface est un volet WinUI 3 près de l'horloge Windows.
 
 **État actuel :** lecture seule. Aucune commande n'est envoyée à l'appareil. Le
 volet WinUI affiche l'état ; il a été essayé sous Windows 11 avec un chauffage réel.
@@ -25,11 +25,11 @@ src/Heater.App/         # volet WinUI 3 (Windows seulement, hors de Heater.slnx)
 tools/Heater.Cli/       # outil en ligne de commande
 tests/Heater.Tests/     # tests sans paquet externe
 docs/                   # vision, protocole, design, décisions
-scripts/                # vérification et mise en place des hooks
+scripts/                # vérification, hooks, releases, visuels
 ```
 
 **Sens des dépendances :** `Heater.Core` ne dépend d'aucun autre projet.
-La future application ne parle au chauffage qu'à travers `Heater.Core`.
+L'application ne parle au chauffage qu'à travers `Heater.Core`.
 
 ## Commandes
 
