@@ -5,7 +5,7 @@ CX3120/01, sans cloud. Projet personnel, un seul appareil. La bibliothèque est
 en C# / .NET 11 ; l'interface sera un volet WinUI 3 près de l'horloge Windows.
 
 **État actuel :** lecture seule. Aucune commande n'est envoyée à l'appareil. Le
-volet WinUI affiche l'état ; il est compilé par la CI sous Windows.
+volet WinUI affiche l'état ; il a été essayé sous Windows 11 avec un chauffage réel.
 
 ## Où trouver quoi
 
