@@ -63,5 +63,31 @@ await using (var slow = new FakeHeater(new IPEndPoint(IPAddress.Loopback, 0), Ti
     Check("se réabonne après un silence", count == 2);
 }
 
+Check("calcule l'adresse de broadcast", NetworkTargets.BroadcastOf(IPAddress.Parse("10.1.5.9"), IPAddress.Parse("255.255.252.0")).ToString() == "10.1.7.255");
+
+Check("texte et tonalité en chauffe", StateText.ToneOf(state!) == Tone.Heating && StateText.Status(state!) == "Chauffe · bas");
+Check("texte et tonalité à l'arrêt", StateText.ToneOf(standby!) == Tone.Off && StateText.Status(standby!) == "Éteint");
+Check("ventilation et attente", StateText.ToneOf(state! with { Mode = HeaterMode.Ventilation }) == Tone.Ventilation
+    && StateText.ToneOf(state! with { Activity = HeatingActivity.Idle }) == Tone.Idle);
+Check("minuterie", StateText.Timer(state!) == "Désactivée" && StateText.Timer(state! with { TimerIndex = 3 }) == "2 h"
+    && StateText.Timer(state! with { TimerIndex = 3, TimerRemainingMinutes = 65 }) == "1 h 05 restantes");
+
+await using (var fake = new FakeHeater(new IPEndPoint(IPAddress.Loopback, 0), TimeSpan.FromMinutes(5)))
+{
+    using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+    int searches = 0, states = 0;
+    var monitor = new HeaterMonitor(_ => Task.FromResult<IPEndPoint?>(++searches == 1 ? null : fake.EndPoint))
+    {
+        RetryDelay = TimeSpan.FromMilliseconds(50),
+        LostAfter = TimeSpan.FromMilliseconds(300),
+    };
+    try
+    {
+        await monitor.RunAsync(s => { if (s is not null && ++states == 2) limit.Cancel(); }, limit.Token);
+    }
+    catch (OperationCanceledException) { }
+    Check("recherche à nouveau un chauffage silencieux", states == 2 && searches >= 3);
+}
+
 Console.WriteLine(failures == 0 ? "Tous les tests passent." : $"{failures} échec(s).");
 return failures;

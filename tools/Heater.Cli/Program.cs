@@ -1,6 +1,4 @@
 using System.Net;
-using System.Net.NetworkInformation;
-using System.Net.Sockets;
 using Heater.Core;
 using Heater.Simulator;
 
@@ -12,7 +10,7 @@ try
     switch (args)
     {
         case ["discover"]:
-            var found = await HeaterClient.DiscoverAsync(BroadcastTargets(), TimeSpan.FromSeconds(4), stop.Token);
+            var found = await HeaterClient.DiscoverAsync(NetworkTargets.Broadcast(), TimeSpan.FromSeconds(4), stop.Token);
             foreach (var h in found) Console.WriteLine($"{h.EndPoint.Address}  {h.Info.Name}  {h.Info.Model}");
             if (found.Count == 0) Console.WriteLine("Aucun chauffage trouvé.");
             break;
@@ -46,15 +44,3 @@ async Task WatchAsync(IPEndPoint endPoint)
             $"verrou {(s.ChildLock ? "oui" : "non")}  bip {(s.Beep ? "oui" : "non")}  erreur {s.ErrorCode}");
     }
 }
-
-static IEnumerable<IPEndPoint> BroadcastTargets() =>
-    NetworkInterface.GetAllNetworkInterfaces()
-        .Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback)
-        .SelectMany(n => n.GetIPProperties().UnicastAddresses)
-        .Where(a => a.Address.AddressFamily == AddressFamily.InterNetwork)
-        .Select(a =>
-        {
-            var ip = a.Address.GetAddressBytes();
-            var mask = a.IPv4Mask.GetAddressBytes();
-            return new IPEndPoint(new IPAddress(ip.Select((b, i) => (byte)(b | ~mask[i])).ToArray()), HeaterClient.DefaultPort);
-        });
