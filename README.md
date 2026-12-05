@@ -47,11 +47,26 @@ l'horloge ; clic gauche pour ouvrir, clic droit pour quitter.
 
 ### Sans installer le SDK
 
-Chaque exécution de la CI produit `Heater-win-x64` et `Heater-win-arm64`,
-conservés 7 jours : onglet **Actions**, ouvrir l'exécution, section
-**Artifacts**. Extraire tout le zip, puis lancer `Heater.App.exe` (ou
+L'onglet **Releases** du dépôt contient les paquets `Heater-<version>-win-x64.zip`
+et `-win-arm64.zip`. Extraire tout le zip, puis lancer `Heater.App.exe` (ou
 `Heater.App.exe --demo`). L'exécutable n'est pas signé : Windows SmartScreen
 affiche un avertissement au premier lancement.
+
+## Publier
+
+| Action | Résultat |
+| --- | --- |
+| pousser une branche (hors changements de documentation) | préversion `preview-<branche>`, remplacée à chaque envoi |
+| pousser une étiquette `v1.2.3` | release versionnée, conservée |
+| pousser une étiquette `v1.2.3-rc.1` | préversion versionnée, conservée |
+
+```bash
+git tag v0.1.0
+```
+
+```bash
+git push origin v0.1.0
+```
 
 Documentation : [vision](docs/vision.md), [protocole](docs/protocol.md), [maquette](docs/design.md), [décisions](docs/decisions.md). Méthode de travail : [AGENTS.md](AGENTS.md).
 

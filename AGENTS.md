@@ -60,6 +60,9 @@ Des règles plus précises sont dans `.claude/rules/`.
 - types : `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build`, `ci`, `chore`, `revert`
 - portées usuelles : `core`, `sim`, `cli`, `app`, `repo`
 
+Les releases sont automatiques (D-007) : une étiquette `v*` ne se crée qu'à la
+demande d'une personne.
+
 Un commit traite un seul sujet. Le hook `commit-msg` vérifie le format.
 
 ## Travailler sur une tâche

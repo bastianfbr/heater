@@ -21,3 +21,8 @@ WinUI 3 n'a pas de contrôle prévu pour cela. La bibliothèque reste sans paque
 ## D-006 : témoins plutôt que contrôles en lecture seule
 Des contrôles grisés masqueraient l'état et ses couleurs. Ils seront remplacés
 par de vrais contrôles quand les commandes arriveront.
+
+## D-007 : releases automatiques depuis toute branche
+Chaque branche poussée a sa préversion glissante ; les versions viennent des
+étiquettes `v*`. La compilation Windows vit dans `release.yml` pour ne pas la
+payer deux fois.
