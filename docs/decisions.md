@@ -14,3 +14,10 @@ CoAP est écrit à la main (sous-ensemble utile) et le chiffrement utilise
 
 ## D-004 : volet C2
 Un clic près de l'horloge, adapté à un usage avec un seul appareil.
+
+## D-005 : H.NotifyIcon.WinUI pour la zone de notification
+WinUI 3 n'a pas de contrôle prévu pour cela. La bibliothèque reste sans paquet.
+
+## D-006 : témoins plutôt que contrôles en lecture seule
+Des contrôles grisés masqueraient l'état et ses couleurs. Ils seront remplacés
+par de vrais contrôles quand les commandes arriveront.

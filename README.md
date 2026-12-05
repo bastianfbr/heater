@@ -33,6 +33,18 @@ dotnet run --project tools/Heater.Cli -- watch <ip-du-chauffage>
 
 Le suivi envoie un `POST /sys/dev/sync` (ouverture de session), puis un `GET` avec abonnement.
 
+## Volet Windows
+
+Sous Windows 11, avec le SDK .NET 11 (`ARM64` sur une machine ARM) :
+
+```bash
+dotnet run --project src/Heater.App -p:Platform=x64 -- --demo
+```
+
+Sans `--demo`, le volet cherche le vrai chauffage. L'icône apparaît près de
+l'horloge ; clic gauche pour ouvrir, clic droit pour quitter.
+
+
 Documentation : [vision](docs/vision.md), [protocole](docs/protocol.md), [maquette](docs/design.md), [décisions](docs/decisions.md). Méthode de travail : [AGENTS.md](AGENTS.md).
 
 Protocole établi à partir des travaux de [aioairctrl](https://github.com/betaboon/aioairctrl) (MIT) et des projets cités dans la documentation. Projet non affilié à Philips.
