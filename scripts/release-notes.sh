@@ -1,0 +1,95 @@
+#!/bin/sh
+# Écrit les notes de release (Markdown) sur la sortie standard.
+# Usage : release-notes.sh <dossier des zips>
+# Attend TAG, VERSION, GITHUB_REPOSITORY, GITHUB_REF_TYPE, GITHUB_REF_NAME, GITHUB_SHA.
+set -eu
+dist=$1
+repo=https://github.com/$GITHUB_REPOSITORY
+short=$(printf '%.7s' "$GITHUB_SHA")
+
+download() { # <runtime>
+  file=Heater-$VERSION-$1.zip
+  size=$(($(wc -c <"$dist/$file") / 1048576))
+  printf '[**%s**](%s/releases/download/%s/%s) (%s Mo)' "$file" "$repo" "$TAG" "$file" "$size"
+}
+
+# Plage des changements : depuis la version précédente, ou depuis main pour une préversion.
+if [ "$GITHUB_REF_TYPE" = tag ]; then
+  previous=$(git describe --tags --match 'v[0-9]*' --abbrev=0 "$GITHUB_SHA^" 2>/dev/null || true)
+  range=${previous:+$previous..}$GITHUB_SHA
+  since=${previous:+"depuis $previous"}
+elif [ "$GITHUB_REF_NAME" != main ] && git rev-parse -q --verify origin/main >/dev/null; then
+  range=origin/main..$GITHUB_SHA
+  since="par rapport à main"
+else
+  range="-15 $GITHUB_SHA"
+  since="les plus récents"
+fi
+
+section() { # <titre> <types séparés par |>
+  # shellcheck disable=SC2086
+  lines=$(git log --no-merges --format='%h %s' $range |
+    grep -E "^[0-9a-f]+ ($2)(\([a-z0-9-]+\))?!?: " |
+    sed -E "s#^([0-9a-f]+) [a-z]+(\(([a-z0-9-]+)\))?!?: (.*)#- **\3** · \4 ([\1]($repo/commit/\1))#; s/^- \*\*\*\* · /- /" || true)
+  [ -z "$lines" ] || printf '\n### %s\n\n%s\n' "$1" "$lines"
+}
+
+if [ "$GITHUB_REF_TYPE" != tag ]; then
+  cat <<MD
+> [!WARNING]
+> Préversion de la branche \`$GITHUB_REF_NAME\`, remplacée à chaque envoi.
+
+MD
+fi
+
+cat <<MD
+Suivre un chauffage Philips CX3120 depuis la zone de notification de Windows 11, en local et sans compte.
+
+## Télécharger
+
+| Ton Windows 11 | Fichier |
+| --- | --- |
+| PC classique (Intel, AMD) | $(download win-x64) |
+| ARM (Snapdragon, machine virtuelle sur Mac) | $(download win-arm64) |
+
+Rien d'autre à installer : ni SDK, ni runtime.
+
+## Lancer
+
+1. Extraire **tout** le zip dans un dossier.
+2. Ouvrir \`Heater.App.exe\`. L'application n'est pas signée : choisir **Informations complémentaires**, puis **Exécuter quand même**.
+3. Cliquer sur l'icône près de l'horloge (parfois rangée sous \`^\`). Clic droit pour quitter.
+
+Pour essayer sans chauffage :
+
+\`\`\`powershell
+.\\Heater.App.exe --demo
+\`\`\`
+
+> [!NOTE]
+> **Lecture seule** : l'application affiche l'état du chauffage et n'envoie aucune commande. Si rien n'apparaît, vérifier que le PC est sur le même réseau et que le pare-feu autorise l'application sur les réseaux privés.
+
+## Changements${since:+ $since}
+MD
+
+section "Nouveautés" "feat"
+section "Corrections" "fix"
+section "Performances" "perf"
+section "Sous le capot" "refactor|build|ci|test|chore|revert"
+section "Documentation" "docs"
+
+cat <<MD
+
+<details>
+<summary>Vérifier le téléchargement</summary>
+
+Dans PowerShell, comparer le résultat de \`Get-FileHash <fichier.zip>\` avec :
+
+\`\`\`
+$(cd "$dist" && cat SHA256SUMS.txt)
+\`\`\`
+
+</details>
+
+<sub>Version $VERSION · commit [$short]($repo/commit/$GITHUB_SHA)</sub>
+MD
