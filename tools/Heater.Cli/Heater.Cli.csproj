@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Heater.Core/Heater.Core.csproj" />
+    <ProjectReference Include="../../src/Heater.Simulator/Heater.Simulator.csproj" />
+  </ItemGroup>
+</Project>

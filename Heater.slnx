@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/Heater.Core/Heater.Core.csproj" />
+  <Project Path="src/Heater.Simulator/Heater.Simulator.csproj" />
+  <Project Path="tools/Heater.Cli/Heater.Cli.csproj" />
+  <Project Path="tests/Heater.Tests/Heater.Tests.csproj" />
+</Solution>
