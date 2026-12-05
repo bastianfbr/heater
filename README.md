@@ -45,6 +45,14 @@ Sans `--demo`, le volet cherche le vrai chauffage. L'icône apparaît près de
 l'horloge ; clic gauche pour ouvrir, clic droit pour quitter.
 
 
+### Sans installer le SDK
+
+Chaque exécution de la CI produit `Heater-win-x64` et `Heater-win-arm64`,
+conservés 7 jours : onglet **Actions**, ouvrir l'exécution, section
+**Artifacts**. Extraire tout le zip, puis lancer `Heater.App.exe` (ou
+`Heater.App.exe --demo`). L'exécutable n'est pas signé : Windows SmartScreen
+affiche un avertissement au premier lancement.
+
 Documentation : [vision](docs/vision.md), [protocole](docs/protocol.md), [maquette](docs/design.md), [décisions](docs/decisions.md). Méthode de travail : [AGENTS.md](AGENTS.md).
 
 Protocole établi à partir des travaux de [aioairctrl](https://github.com/betaboon/aioairctrl) (MIT) et des projets cités dans la documentation. Projet non affilié à Philips.
