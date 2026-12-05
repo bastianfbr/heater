@@ -1,0 +1,66 @@
+using Heater.Core;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Input;
+using Windows.System;
+
+namespace Heater.App;
+
+/// <summary>Volet C2. Lecture seule : il affiche, il ne commande rien.</summary>
+public sealed partial class FlyoutWindow : Window
+{
+    private readonly FlyoutPlacement _placement;
+    private readonly Indicators _indicators;
+    private DateTimeOffset _hiddenAt;
+
+    public FlyoutWindow()
+    {
+        InitializeComponent();
+        Title = "Chauffage";
+        _placement = new FlyoutPlacement(this, width: 360, height: 420);
+        _indicators = new Indicators(Modes, Tiles);
+
+        Activated += (_, e) =>
+        {
+            if (e.WindowActivationState == WindowActivationState.Deactivated) Hide();
+        };
+        AppWindow.Closing += (_, e) => { e.Cancel = true; Hide(); };
+        var escape = new KeyboardAccelerator { Key = VirtualKey.Escape };
+        escape.Invoked += (_, e) => { e.Handled = true; Hide(); };
+        Root.KeyboardAccelerators.Add(escape);
+        Show((HeaterState?)null);
+    }
+
+    public void Toggle()
+    {
+        if (AppWindow.IsVisible) { Hide(); return; }
+        // Le clic sur l'icône désactive d'abord le volet : ne pas le rouvrir aussitôt.
+        if (DateTimeOffset.UtcNow - _hiddenAt < TimeSpan.FromMilliseconds(300)) return;
+        _placement.ShowNearTray();
+    }
+
+    private void Hide()
+    {
+        if (!AppWindow.IsVisible) return;
+        _hiddenAt = DateTimeOffset.UtcNow;
+        AppWindow.Hide();
+    }
+
+    public void Show(HeaterState? state)
+    {
+        var tone = state is null ? Tone.Off : StateText.ToneOf(state);
+        var palette = Palette.For(tone);
+        NameText.Text = state?.Name ?? "Chauffage";
+        LinkText.Text = state is null ? "Recherche sur le réseau…" : $"Mis à jour à {DateTime.Now:HH:mm:ss}";
+        PowerText.Text = state is null ? "" : state.IsOn ? "Allumé" : "Éteint";
+        RoomText.Text = state is null ? "–" : $"{state.RoomTemperature:0.0}°";
+        StatusText.Text = state is null ? "Hors de portée" : StateText.Status(state);
+        StatusText.Foreground = palette.Accent;
+        Card.Background = palette.Tint;
+        Card.BorderBrush = palette.Edge;
+        TargetText.Text = state is null ? "–" : $"{state.TargetTemperature} °C";
+        TargetBar.Value = state?.TargetTemperature ?? 1;
+        TargetBar.Foreground = palette.Accent;
+        TimerText.Text = state is null ? "" : $"Minuterie : {StateText.Timer(state)}";
+        _indicators.Show(state, palette);
+    }
+}

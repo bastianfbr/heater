@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="Heater.App.FlyoutWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid x:Name="Root" Background="#2C2C2C" RequestedTheme="Dark">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="56" />
+        </Grid.RowDefinitions>
+        <StackPanel Padding="16,16,16,0" Spacing="12">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel>
+                    <TextBlock x:Name="NameText" Style="{StaticResource SubtitleTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock x:Name="LinkText" Style="{StaticResource CaptionTextBlockStyle}" Opacity="0.75" />
+                </StackPanel>
+                <TextBlock x:Name="PowerText" Grid.Column="1" VerticalAlignment="Center" />
+            </Grid>
+            <Border x:Name="Card" Height="72" CornerRadius="8" BorderThickness="1" Padding="16,0">
+                <Grid ColumnDefinitions="Auto,*">
+                    <TextBlock x:Name="RoomText" FontSize="40" FontWeight="SemiBold" VerticalAlignment="Center"
+                               AutomationProperties.Name="Température de la pièce" />
+                    <TextBlock x:Name="StatusText" Grid.Column="1" FontWeight="SemiBold" VerticalAlignment="Center"
+                               HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="170" />
+                </Grid>
+            </Border>
+            <StackPanel Spacing="8">
+                <Grid>
+                    <TextBlock Text="Consigne" />
+                    <TextBlock x:Name="TargetText" HorizontalAlignment="Right" FontWeight="SemiBold" />
+                </Grid>
+                <ProgressBar x:Name="TargetBar" Minimum="1" Maximum="37" AutomationProperties.Name="Consigne" />
+            </StackPanel>
+            <Grid x:Name="Modes" Height="44" ColumnSpacing="4" ColumnDefinitions="*,*,*,*,*" />
+            <Grid x:Name="Tiles" Height="64" ColumnSpacing="8" ColumnDefinitions="*,*,*" />
+        </StackPanel>
+        <Grid Grid.Row="1" Background="#202020" Padding="16,0" ColumnDefinitions="*,Auto">
+            <TextBlock Text="Lecture seule" VerticalAlignment="Center" Opacity="0.75" />
+            <TextBlock x:Name="TimerText" Grid.Column="1" VerticalAlignment="Center" />
+        </Grid>
+    </Grid>
+</Window>
