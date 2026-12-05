@@ -1,0 +1,15 @@
+name: Tâche
+description: Une chose à construire ou à modifier. Une issue, une PR.
+body:
+  - type: textarea
+    id: what
+    attributes: { label: Quoi }
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes: { label: Pourquoi }
+    validations: { required: true }
+  - type: textarea
+    id: done
+    attributes: { label: Terminé quand }
+    validations: { required: true }

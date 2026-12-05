@@ -1,0 +1,19 @@
+name: Titre de PR
+
+on:
+  pull_request:
+    types: [opened, edited, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    name: Conventional Commits
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          # Par variable d'environnement : un titre est une saisie libre.
+          TITLE: ${{ github.event.pull_request.title }}
+        run: sh scripts/check-title.sh "$TITLE"

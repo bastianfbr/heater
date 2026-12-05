@@ -1,0 +1,15 @@
+name: Bug
+description: Un comportement incorrect.
+labels: [bug]
+body:
+  - type: textarea
+    id: seen
+    attributes: { label: Ce qui se passe }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: Ce qui était attendu }
+    validations: { required: true }
+  - type: input
+    id: firmware
+    attributes: { label: Modèle et firmware }
