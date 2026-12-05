@@ -15,7 +15,7 @@ download() { # <runtime>
 
 # Plage des changements : depuis la version précédente, ou depuis main pour une préversion.
 if [ "$GITHUB_REF_TYPE" = tag ]; then
-  previous=$(git describe --tags --match 'v[0-9]*' --abbrev=0 "$GITHUB_SHA^" 2>/dev/null || true)
+  previous=$(git describe --tags --match 'v[0-9]*' --exclude '*-*' --abbrev=0 "$GITHUB_SHA^" 2>/dev/null || true)
   range=${previous:+$previous..}$GITHUB_SHA
   since=${previous:+"depuis $previous"}
 elif [ "$GITHUB_REF_NAME" != main ] && git rev-parse -q --verify origin/main >/dev/null; then
@@ -37,7 +37,7 @@ section() { # <titre> <types séparés par |>
 if [ "$GITHUB_REF_TYPE" != tag ]; then
   cat <<MD
 > [!WARNING]
-> Préversion de la branche \`$GITHUB_REF_NAME\`, remplacée à chaque envoi.
+> Préversion construite depuis la branche \`$GITHUB_REF_NAME\`. Seules les 5 dernières sont conservées.
 
 MD
 fi

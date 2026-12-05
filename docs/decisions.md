@@ -23,6 +23,7 @@ Des contrôles grisés masqueraient l'état et ses couleurs. Ils seront remplac�
 par de vrais contrôles quand les commandes arriveront.
 
 ## D-007 : releases automatiques depuis toute branche
-Chaque branche poussée a sa préversion glissante ; les versions viennent des
-étiquettes `v*`. La compilation Windows vit dans `release.yml` pour ne pas la
+Chaque branche poussée produit une préversion `vX.Y.Z-preview.N` (les 5 dernières
+sont gardées) ; les versions stables viennent des étiquettes `vX.Y.Z`. Toutes
+s'intitulent « Heater <étiquette> ». La compilation Windows vit dans `release.yml` pour ne pas la
 payer deux fois.

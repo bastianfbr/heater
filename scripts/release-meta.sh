@@ -1,5 +1,7 @@
 #!/bin/sh
 # Calcule l'étiquette et la version. Usage : release-meta.sh <branch|tag> <nom> <numéro>
+# Étiquette poussée : reprise telle quelle. Branche : vX.Y.Z-preview.<numéro>,
+# où X.Y.Z suit la dernière version stable (0.1.0 s'il n'y en a aucune).
 set -eu
 type=$1 name=$2 number=$3
 if [ "$type" = tag ]; then
@@ -8,11 +10,15 @@ if [ "$type" = tag ]; then
     echo "Étiquette refusée : $name (attendu v1.2.3 ou v1.2.3-rc.1)" >&2
     exit 1
   fi
-  tag=$name
 else
-  slug=$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9' '-' | cut -c1-50)
-  version=0.0.0-preview.$number
-  tag=preview-$slug
+  last=$(git tag --list 'v[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sed 's/^v//' |
+    sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1 || true)
+  if [ -z "$last" ]; then
+    next=0.1.0
+  else
+    next=${last%.*}.$((${last##*.} + 1))
+  fi
+  version=$next-preview.$number
 fi
 echo "version=$version"
-echo "tag=$tag"
+echo "tag=v$version"

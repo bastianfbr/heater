@@ -1,6 +1,6 @@
 name: Release
 
-# Toute branche poussée : préversion « preview-<branche> », remplacée à chaque envoi.
+# Toute branche poussée : préversion vX.Y.Z-preview.N (les 5 dernières sont gardées).
 # Étiquette v1.2.3 (sur n'importe quelle branche) : release versionnée et conservée.
 on:
   push:
@@ -24,6 +24,8 @@ jobs:
       tag: ${{ steps.meta.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # la version dépend des étiquettes
       - id: meta
         run: sh scripts/release-meta.sh "$GITHUB_REF_TYPE" "$GITHUB_REF_NAME" "$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-dotnet@v6

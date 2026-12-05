@@ -56,9 +56,12 @@ affiche un avertissement au premier lancement.
 
 | Action | Résultat |
 | --- | --- |
-| pousser une branche (hors changements de documentation) | préversion `preview-<branche>`, remplacée à chaque envoi |
-| pousser une étiquette `v1.2.3` | release versionnée, conservée |
+| pousser une branche (hors changements de documentation) | préversion `Heater v0.1.0-preview.N` ; les 5 dernières sont gardées |
+| pousser une étiquette `v1.2.3` | release `Heater v1.2.3`, marquée « Latest » |
 | pousser une étiquette `v1.2.3-rc.1` | préversion versionnée, conservée |
+
+Les préversions visent la version suivant la dernière stable (`0.1.0` au départ,
+puis `0.1.1` après `v0.1.0`). Pour passer à `0.2.0`, pousser cette étiquette.
 
 ```bash
 git tag v0.1.0
