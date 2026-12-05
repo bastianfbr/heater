@@ -1,22 +1,64 @@
-# Heater : Philips CX3120/01 en local (lecture seule)
+![Heater : ton chauffage Philips à un clic de l'horloge Windows](docs/visuels/banniere.png)
 
-Suivre un chauffage soufflant Philips sur le réseau local, sans cloud. Il faut le SDK .NET 11.
+# Heater
+
+**Voir en un coup d'œil ce que fait ton chauffage soufflant Philips CX3120, depuis Windows 11, sans compte ni cloud.**
+
+[![Dernière version](https://img.shields.io/github/v/release/bastianfbr/heater?label=version&color=FF8C42)](https://github.com/bastianfbr/heater/releases/latest)
+[![CI](https://github.com/bastianfbr/heater/actions/workflows/ci.yml/badge.svg)](https://github.com/bastianfbr/heater/actions/workflows/ci.yml)
+
+## Télécharger
+
+Dans la [dernière version](https://github.com/bastianfbr/heater/releases/latest), prendre un seul fichier :
+
+| Ton Windows 11 | Fichier |
+| --- | --- |
+| PC Intel ou AMD | `Heater-<version>-win-x64.exe` |
+| ARM (Snapdragon, machine virtuelle sur Mac) | `Heater-<version>-win-arm64.exe` |
+
+L'ouvrir suffit, sans installation. Il n'est pas signé : dans SmartScreen, choisir
+**Informations complémentaires** puis **Exécuter quand même**.
+
+L'icône apparaît près de l'horloge (parfois sous `^`). Clic gauche pour ouvrir le
+volet, clic droit pour quitter. L'option `--demo` utilise un faux chauffage.
+
+## Aperçu
+
+![Le volet en chauffe, en ventilation, en attente et éteint](docs/visuels/apercu.png)
+
+<sub>Illustrations du volet avec des valeurs d'exemple.</sub>
+
+## Ce que fait Heater
+
+- **Trouve le chauffage tout seul** sur le réseau local.
+- **Affiche en direct** la température de la pièce, la consigne, le mode, l'oscillation, le verrou enfant, les bips et la minuterie.
+- **Dit l'état en couleur et en toutes lettres** : chauffe, ventilation, attente, éteint.
+- **Se reconnecte** quand le chauffage se tait ou change d'adresse.
+
+> [!IMPORTANT]
+> **Lecture seule.** Heater n'envoie aucune commande : il ne peut ni allumer ni régler le chauffage.
+
+## Compatibilité et dépannage
+
+Essayé avec un CX3120/01, firmware 0.3.9, sous Windows 11. Les autres modèles et
+firmwares n'ont pas été essayés.
+
+Si rien n'apparaît : même réseau que le chauffage, application autorisée dans le
+pare-feu sur les réseaux privés, et réseau « ponté » pour une machine virtuelle.
+
+Le protocole local est peu protégé : ne jamais ouvrir le port UDP 5683 vers Internet.
+
+## Développer
+
+Il faut le SDK .NET 11. La bibliothèque et les tests marchent sous macOS, Linux
+et Windows ; le volet se compile sous Windows.
 
 ```bash
 sh scripts/setup.sh
 ```
 
-Aucune méthode de commande n'existe dans cette bibliothèque.
-
-| Dossier | Contenu |
-|---|---|
-| `src/Heater.Core` | CoAP, déchiffrement, état, découverte, suivi |
-| `src/Heater.Simulator` | faux chauffage |
-| `tools/Heater.Cli` | outil en ligne de commande |
-| `tests/Heater.Tests` | tests sans paquet externe |
-
 ```bash
-dotnet run --project tests/Heater.Tests
+sh scripts/check.sh
 ```
 
 ```bash
@@ -24,53 +66,34 @@ dotnet run --project tools/Heater.Cli -- demo
 ```
 
 ```bash
-dotnet run --project tools/Heater.Cli -- discover
-```
-
-```bash
-dotnet run --project tools/Heater.Cli -- watch <ip-du-chauffage>
-```
-
-Le suivi envoie un `POST /sys/dev/sync` (ouverture de session), puis un `GET` avec abonnement.
-
-## Volet Windows
-
-Sous Windows 11, avec le SDK .NET 11 (`ARM64` sur une machine ARM) :
-
-```bash
 dotnet run --project src/Heater.App -p:Platform=x64 -- --demo
 ```
 
-Sans `--demo`, le volet cherche le vrai chauffage. L'icône apparaît près de
-l'horloge ; clic gauche pour ouvrir, clic droit pour quitter.
+L'outil en ligne de commande accepte aussi `discover` et `watch <ip-du-chauffage>`.
 
-
-### Sans installer le SDK
-
-L'onglet **Releases** du dépôt contient un seul fichier par architecture :
-`Heater-<version>-win-x64.exe` et `-win-arm64.exe`. L'ouvrir suffit (option
-`--demo` pour le faux chauffage). Il n'est pas signé : Windows SmartScreen
-affiche un avertissement au premier lancement.
+| Dossier | Contenu |
+| --- | --- |
+| `src/Heater.Core` | CoAP, déchiffrement, état, découverte, suivi |
+| `src/Heater.Simulator` | faux chauffage |
+| `src/Heater.App` | volet WinUI 3 et icône de notification |
+| `tools/Heater.Cli` | outil en ligne de commande |
+| `tests/Heater.Tests` | tests sans paquet externe |
+| `scripts/visuals` | génération du logo, des icônes et des images |
 
 ## Publier
 
 | Action | Résultat |
 | --- | --- |
-| pousser une branche (hors changements de documentation) | préversion `Heater v0.1.0-preview.N` ; les 5 dernières sont gardées |
+| pousser une branche (hors documentation) | préversion `Heater vX.Y.Z-preview.N` ; les 5 dernières sont gardées |
 | pousser une étiquette `v1.2.3` | release `Heater v1.2.3`, marquée « Latest » |
 | pousser une étiquette `v1.2.3-rc.1` | préversion versionnée, conservée |
+| ajouter `[skip ci]` au dernier commit poussé | aucune exécution, donc aucune release |
 
-Les préversions visent la version suivant la dernière stable (`0.1.0` au départ,
-puis `0.1.1` après `v0.1.0`). Pour passer à `0.2.0`, pousser cette étiquette.
+## Documentation
 
-```bash
-git tag v0.1.0
-```
+[Vision](docs/vision.md) · [Protocole](docs/protocol.md) · [Maquette](docs/design.md) · [Décisions](docs/decisions.md) · [Méthode de travail](AGENTS.md)
 
-```bash
-git push origin v0.1.0
-```
+## Crédits
 
-Documentation : [vision](docs/vision.md), [protocole](docs/protocol.md), [maquette](docs/design.md), [décisions](docs/decisions.md). Méthode de travail : [AGENTS.md](AGENTS.md).
-
-Protocole établi à partir des travaux de [aioairctrl](https://github.com/betaboon/aioairctrl) (MIT) et des projets cités dans la documentation. Projet non affilié à Philips.
+Protocole établi à partir des travaux de [aioairctrl](https://github.com/betaboon/aioairctrl)
+(MIT) et des projets cités dans la documentation. Projet personnel, non affilié à Philips.
