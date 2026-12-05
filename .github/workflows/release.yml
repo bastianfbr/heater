@@ -1,0 +1,90 @@
+name: Release
+
+# Toute branche poussée : préversion « preview-<branche> », remplacée à chaque envoi.
+# Étiquette v1.2.3 (sur n'importe quelle branche) : release versionnée et conservée.
+on:
+  push:
+    branches: ['**']
+    tags: ['v[0-9]*']
+    paths-ignore: ['**.md', 'docs/**', '.claude/**']
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: meta
+        run: sh scripts/release-meta.sh "$GITHUB_REF_TYPE" "$GITHUB_REF_NAME" "$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: sh scripts/check.sh
+
+  package:
+    name: Paquet ${{ matrix.runtime }}
+    needs: test
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: x64, runtime: win-x64 }
+          - { platform: ARM64, runtime: win-arm64 }
+    env:
+      VERSION: ${{ needs.test.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Publication autonome (ni SDK ni runtime à installer)
+        shell: pwsh
+        run: >
+          dotnet publish src/Heater.App/Heater.App.csproj -c Release
+          -p:Platform=${{ matrix.platform }} -r ${{ matrix.runtime }}
+          "-p:Version=$env:VERSION" --self-contained true -o publish
+      - name: Vérification et mise en zip
+        shell: pwsh
+        run: |
+          foreach ($f in 'Heater.App.exe', 'Heater.App.pri', 'coreclr.dll', 'Assets/heating.ico') {
+            if (-not (Test-Path "publish/$f")) { throw "Fichier absent : $f" }
+          }
+          Get-ChildItem publish -Recurse -Filter *.pdb | Remove-Item
+          Compress-Archive -Path publish/* -DestinationPath "Heater-$env:VERSION-${{ matrix.runtime }}.zip"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-${{ matrix.runtime }}
+          path: Heater-*.zip
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    name: Release GitHub
+    needs: [test, package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.test.outputs.tag }}
+      VERSION: ${{ needs.test.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: dist
+      - run: sh scripts/release-publish.sh dist

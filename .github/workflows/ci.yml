@@ -1,5 +1,7 @@
 name: CI
 
+# L'application Windows est compilée et empaquetée par release.yml.
+
 on:
   pull_request:
   push:
@@ -22,36 +24,3 @@ jobs:
         with:
           global-json-file: global.json
       - run: sh scripts/check.sh
-
-  app:
-    name: Application WinUI (${{ matrix.platform }})
-    runs-on: windows-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { platform: x64, runtime: win-x64 }
-          - { platform: ARM64, runtime: win-arm64 }
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: global.json
-      - name: Publication autonome (ni SDK ni runtime à installer)
-        run: >
-          dotnet publish src/Heater.App/Heater.App.csproj -c Release
-          -p:Platform=${{ matrix.platform }} -r ${{ matrix.runtime }}
-          --self-contained true -o publish
-      - name: Le paquet contient le nécessaire
-        shell: pwsh
-        run: |
-          foreach ($f in 'Heater.App.exe', 'Heater.App.pri', 'coreclr.dll', 'Assets/heating.ico') {
-            if (-not (Test-Path "publish/$f")) { throw "Fichier absent : $f" }
-          }
-          Get-ChildItem publish -Recurse -Filter *.pdb | Remove-Item
-      - uses: actions/upload-artifact@v7
-        with:
-          name: Heater-${{ matrix.runtime }}
-          path: publish/
-          if-no-files-found: error
-          retention-days: 7
