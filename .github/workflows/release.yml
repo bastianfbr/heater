@@ -50,24 +50,37 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - name: Publication autonome (ni SDK ni runtime à installer)
+      - name: Publication en un seul exécutable (ni SDK ni runtime à installer)
         shell: pwsh
         run: >
           dotnet publish src/Heater.App/Heater.App.csproj -c Release
           -p:Platform=${{ matrix.platform }} -r ${{ matrix.runtime }}
           "-p:Version=$env:VERSION" --self-contained true -o publish
-      - name: Vérification et mise en zip
+          -p:PublishSingleFile=true -p:IncludeAllContentForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true -p:DebugType=none
+      - name: Un seul exécutable, au nom de la version
         shell: pwsh
         run: |
-          foreach ($f in 'Heater.App.exe', 'Heater.App.pri', 'coreclr.dll', 'Assets/heating.ico') {
-            if (-not (Test-Path "publish/$f")) { throw "Fichier absent : $f" }
+          $extra = Get-ChildItem publish -Recurse -File | Where-Object { $_.Name -ne 'Heater.App.exe' -and $_.Extension -ne '.pdb' }
+          if ($extra) { throw "Fichiers en trop : $($extra.Name -join ', ')" }
+          New-Item -ItemType Directory dist | Out-Null
+          Copy-Item publish/Heater.App.exe "dist/Heater-$env:VERSION-${{ matrix.runtime }}.exe"
+      - name: L'application démarre et reste ouverte (faux chauffage)
+        if: matrix.runtime == 'win-x64'
+        shell: pwsh
+        run: |
+          $app = Start-Process "dist/Heater-$env:VERSION-win-x64.exe" -ArgumentList '--demo' -PassThru
+          Start-Sleep -Seconds 25
+          if ($app.HasExited) {
+            Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2; StartTime = (Get-Date).AddMinutes(-3) } -ErrorAction SilentlyContinue |
+              Select-Object -First 5 | Format-List TimeCreated, ProviderName, Message
+            throw "L'application s'est arrêtée, code $($app.ExitCode)"
           }
-          Get-ChildItem publish -Recurse -Filter *.pdb | Remove-Item
-          Compress-Archive -Path publish/* -DestinationPath "Heater-$env:VERSION-${{ matrix.runtime }}.zip"
+          Stop-Process -Id $app.Id -Force
       - uses: actions/upload-artifact@v7
         with:
           name: package-${{ matrix.runtime }}
-          path: Heater-*.zip
+          path: dist/Heater-*.exe
           if-no-files-found: error
           retention-days: 1
 

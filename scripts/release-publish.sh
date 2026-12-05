@@ -1,9 +1,9 @@
 #!/bin/sh
-# Publie les zips d'un dossier. Attend TAG, VERSION et les variables GitHub Actions.
+# Publie les exécutables d'un dossier. Attend TAG, VERSION et les variables GitHub Actions.
 set -eu
 dist=$1
 keep=5 # préversions conservées
-(cd "$dist" && sha256sum Heater-*.zip > SHA256SUMS.txt)
+(cd "$dist" && sha256sum Heater-*.exe > SHA256SUMS.txt)
 notes=$(mktemp)
 sh "$(dirname "$0")/release-notes.sh" "$dist" > "$notes"
 

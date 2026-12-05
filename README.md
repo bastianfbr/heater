@@ -47,9 +47,9 @@ l'horloge ; clic gauche pour ouvrir, clic droit pour quitter.
 
 ### Sans installer le SDK
 
-L'onglet **Releases** du dépôt contient les paquets `Heater-<version>-win-x64.zip`
-et `-win-arm64.zip`. Extraire tout le zip, puis lancer `Heater.App.exe` (ou
-`Heater.App.exe --demo`). L'exécutable n'est pas signé : Windows SmartScreen
+L'onglet **Releases** du dépôt contient un seul fichier par architecture :
+`Heater-<version>-win-x64.exe` et `-win-arm64.exe`. L'ouvrir suffit (option
+`--demo` pour le faux chauffage). Il n'est pas signé : Windows SmartScreen
 affiche un avertissement au premier lancement.
 
 ## Publier

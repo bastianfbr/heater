@@ -1,6 +1,6 @@
 #!/bin/sh
 # Écrit les notes de release (Markdown) sur la sortie standard.
-# Usage : release-notes.sh <dossier des zips>
+# Usage : release-notes.sh <dossier des exécutables>
 # Attend TAG, VERSION, GITHUB_REPOSITORY, GITHUB_REF_TYPE, GITHUB_REF_NAME, GITHUB_SHA.
 set -eu
 dist=$1
@@ -8,7 +8,7 @@ repo=https://github.com/$GITHUB_REPOSITORY
 short=$(printf '%.7s' "$GITHUB_SHA")
 
 download() { # <runtime>
-  file=Heater-$VERSION-$1.zip
+  file=Heater-$VERSION-$1.exe
   size=$(($(wc -c <"$dist/$file") / 1048576))
   printf '[**%s**](%s/releases/download/%s/%s) (%s Mo)' "$file" "$repo" "$TAG" "$file" "$size"
 }
@@ -56,14 +56,13 @@ Rien d'autre à installer : ni SDK, ni runtime.
 
 ## Lancer
 
-1. Extraire **tout** le zip dans un dossier.
-2. Ouvrir \`Heater.App.exe\`. L'application n'est pas signée : choisir **Informations complémentaires**, puis **Exécuter quand même**.
-3. Cliquer sur l'icône près de l'horloge (parfois rangée sous \`^\`). Clic droit pour quitter.
+1. Ouvrir le fichier téléchargé, sans installation. L'application n'est pas signée : choisir **Informations complémentaires**, puis **Exécuter quand même**. Le premier démarrage est plus long.
+2. Cliquer sur l'icône près de l'horloge (parfois rangée sous \`^\`). Clic droit pour quitter.
 
 Pour essayer sans chauffage :
 
 \`\`\`powershell
-.\\Heater.App.exe --demo
+.\\Heater-$VERSION-win-x64.exe --demo
 \`\`\`
 
 > [!NOTE]
@@ -83,7 +82,7 @@ cat <<MD
 <details>
 <summary>Vérifier le téléchargement</summary>
 
-Dans PowerShell, comparer le résultat de \`Get-FileHash <fichier.zip>\` avec :
+Dans PowerShell, comparer le résultat de \`Get-FileHash <fichier.exe>\` avec :
 
 \`\`\`
 $(cd "$dist" && cat SHA256SUMS.txt)

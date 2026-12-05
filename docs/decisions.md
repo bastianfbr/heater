@@ -27,3 +27,8 @@ Chaque branche poussée produit une préversion `vX.Y.Z-preview.N` (les 5 derni�
 sont gardées) ; les versions stables viennent des étiquettes `vX.Y.Z`. Toutes
 s'intitulent « Heater <étiquette> ». La compilation Windows vit dans `release.yml` pour ne pas la
 payer deux fois.
+
+## D-008 : un exécutable unique
+Publication autonome en un fichier, compressé. Il embarque .NET et le Windows App
+SDK (d'où sa taille) et s'extrait dans le dossier temporaire au premier
+lancement. La CI lance la version x64 pour vérifier qu'elle démarre.
