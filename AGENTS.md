@@ -4,8 +4,9 @@ Application de bureau pour piloter **en local** un chauffage soufflant Philips
 CX3120/01, sans cloud. Projet personnel, un seul appareil. La bibliothèque est
 en C# / .NET 11 ; l'interface est un volet WinUI 3 près de l'horloge Windows.
 
-**État actuel :** lecture seule. Aucune commande n'est envoyée à l'appareil. Le
-volet WinUI affiche l'état ; il a été essayé sous Windows 11 avec un chauffage réel.
+**État actuel :** le volet WinUI affiche l'état ; il a été essayé sous Windows 11
+avec un chauffage réel. `Heater.Core` sait envoyer quatre commandes (D-009),
+jamais encore essayées sur l'appareil ; l'interface n'en envoie aucune.
 
 ## Où trouver quoi
 
@@ -41,7 +42,7 @@ dotnet run --project tools/Heater.Cli -- demo    # sur le simulateur
 
 ## Règles
 
-- **Sécurité d'abord (D-002) :** c'est un appareil chauffant. Ne jamais envoyer
+- **Sécurité d'abord (D-002, D-009) :** c'est un appareil chauffant. Ne jamais envoyer
   de commande à un vrai chauffage sans l'accord explicite de la personne, pour
   cette commande, et avec quelqu'un devant l'appareil.
 - Les tests n'accèdent jamais au vrai chauffage : utiliser le simulateur.

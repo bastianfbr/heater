@@ -5,8 +5,8 @@ Version la plus récente, demandée pour viser Windows 11. L'interface se compil
 sous Windows ; la bibliothèque se développe aussi sous macOS et Linux.
 
 ## D-002 : lecture seule avant les commandes
-`Heater.Core` n'a aucune méthode de commande. Les commandes arriveront une par
-une, testées avec quelqu'un devant l'appareil.
+La première version n'écrivait rien. Les commandes arrivent une par une (D-009),
+testées avec quelqu'un devant l'appareil.
 
 ## D-003 : aucun paquet externe dans la bibliothèque
 CoAP est écrit à la main (sous-ensemble utile) et le chiffrement utilise
@@ -32,3 +32,14 @@ payer deux fois.
 Publication autonome en un fichier, compressé. Il embarque .NET et le Windows App
 SDK (d'où sa taille) et s'extrait dans le dossier temporaire au premier
 lancement. La CI lance la version x64 pour vérifier qu'elle démarre.
+
+## D-009 : commandes, ouvertes une par une
+Complète D-002. `Heater.Core` sait envoyer quatre commandes : marche/arrêt,
+oscillation, consigne, mode. Aucune clé libre ne peut être écrite.
+
+- Une commande part uniquement d'un geste dans l'interface : jamais au lancement,
+  à la reconnexion ni sur minuterie.
+- Une seule nouvelle tentative ; rien n'est mis en file ni rejoué.
+- Elle n'est « confirmée » que si l'état annoncé par l'appareil la reflète.
+- Tant qu'elle n'est pas essayée sur l'appareil, son contrôle n'apparaît qu'avec
+  l'option `--essai`.
