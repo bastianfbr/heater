@@ -1,5 +1,11 @@
 # Heater : Philips CX3120/01 en local (lecture seule)
 
+Suivre un chauffage soufflant Philips sur le réseau local, sans cloud. Il faut le SDK .NET 11.
+
+```bash
+sh scripts/setup.sh
+```
+
 Aucune méthode de commande n'existe dans cette bibliothèque.
 
 | Dossier | Contenu |
@@ -26,3 +32,7 @@ dotnet run --project tools/Heater.Cli -- watch <ip-du-chauffage>
 ```
 
 Le suivi envoie un `POST /sys/dev/sync` (ouverture de session), puis un `GET` avec abonnement.
+
+Documentation : [vision](docs/vision.md), [protocole](docs/protocol.md), [maquette](docs/design.md), [décisions](docs/decisions.md). Méthode de travail : [AGENTS.md](AGENTS.md).
+
+Protocole établi à partir des travaux de [aioairctrl](https://github.com/betaboon/aioairctrl) (MIT) et des projets cités dans la documentation. Projet non affilié à Philips.
