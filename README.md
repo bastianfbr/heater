@@ -2,7 +2,7 @@
 
 # Heater
 
-**Voir en un coup d'œil ce que fait ton chauffage soufflant Philips CX3120, depuis Windows 11, sans compte ni cloud.**
+**Voir et régler ton chauffage soufflant Philips CX3120 depuis Windows 11, d'un clic près de l'horloge, sans compte ni cloud.**
 
 [![Dernière version](https://img.shields.io/github/v/release/bastianfbr/heater?label=version&color=FF8C42)](https://github.com/bastianfbr/heater/releases/latest)
 [![CI](https://github.com/bastianfbr/heater/actions/workflows/ci.yml/badge.svg)](https://github.com/bastianfbr/heater/actions/workflows/ci.yml)
@@ -20,7 +20,8 @@ L'ouvrir suffit, sans installation. Il n'est pas signé : dans SmartScreen, choi
 **Informations complémentaires** puis **Exécuter quand même**.
 
 L'icône apparaît près de l'horloge (parfois sous `^`). Clic gauche pour ouvrir le
-volet, clic droit pour quitter. L'option `--demo` utilise un faux chauffage.
+volet, clic droit pour quitter. L'option `--demo` utilise un faux chauffage,
+`--lecture-seule` retire les commandes.
 
 ## Aperçu
 
@@ -35,10 +36,12 @@ volet, clic droit pour quitter. L'option `--demo` utilise un faux chauffage.
 - **Dit l'état en couleur et en toutes lettres** : chauffe, ventilation, attente, éteint.
 - **Se reconnecte** quand le chauffage se tait ou change d'adresse.
 
-> [!IMPORTANT]
-> **Sans option, lecture seule** : Heater ne peut ni allumer ni régler le chauffage.
-> L'option `--essai` active des commandes en cours de validation (pour l'instant
-> l'oscillation) : à n'utiliser que devant l'appareil.
+- **Commande le chauffage** : marche/arrêt, consigne de 15 à 30 °C, les cinq modes et l'oscillation. Une commande ne part que d'un clic dans le volet, jamais au lancement.
+
+> [!NOTE]
+> Heater ne laisse rien passer tout seul : au lancement, le chauffage garde son état.
+> L'option `--lecture-seule` retire les commandes. Le verrou enfant, les bips et la
+> minuterie sont affichés mais pas encore commandables.
 
 ## Compatibilité et dépannage
 

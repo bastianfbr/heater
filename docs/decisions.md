@@ -19,8 +19,9 @@ Un clic près de l'horloge, adapté à un usage avec un seul appareil.
 WinUI 3 n'a pas de contrôle prévu pour cela. La bibliothèque reste sans paquet.
 
 ## D-006 : témoins plutôt que contrôles en lecture seule
-Des contrôles grisés masqueraient l'état et ses couleurs. Ils seront remplacés
-par de vrais contrôles quand les commandes arriveront.
+Des contrôles grisés masqueraient l'état et ses couleurs. Ils sont remplacés par de
+vrais contrôles à mesure que les commandes sont essayées (D-009). Restent des
+témoins : verrou enfant, bips et minuterie.
 
 ## D-007 : releases automatiques depuis toute branche
 Chaque branche poussée produit une préversion `vX.Y.Z-preview`, puis `-2`, `-3`…
@@ -43,3 +44,10 @@ oscillation, consigne, mode. Aucune clé libre ne peut être écrite.
 - Elle n'est « confirmée » que si l'état annoncé par l'appareil la reflète.
 - Tant qu'elle n'est pas essayée sur l'appareil, son contrôle n'apparaît qu'avec
   l'option `--essai`.
+
+**Mise à jour (v0.2.0).** Les quatre commandes ont été essayées sur l'appareil
+(firmware 0.3.9, voir `docs/protocol.md`) : leurs contrôles sont actifs sans
+option. L'option `--lecture-seule` les retire et remet le volet en témoins. Rien ne
+part au lancement ni à la reconnexion : seul un geste commande. L'option `--essai`
+n'existe plus dans le code ; elle reviendra pour les contrôles à venir (minuterie,
+verrou enfant, bips) tant qu'ils ne sont pas essayés.

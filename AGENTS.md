@@ -4,10 +4,10 @@ Application de bureau pour piloter **en local** un chauffage soufflant Philips
 CX3120/01, sans cloud. Projet personnel, un seul appareil. La bibliothèque est
 en C# / .NET 11 ; l'interface est un volet WinUI 3 près de l'horloge Windows.
 
-**État actuel :** le volet WinUI affiche l'état ; il a été essayé sous Windows 11
-avec un chauffage réel. `Heater.Core` sait envoyer quatre commandes (D-009),
-jamais encore essayées sur l'appareil ; l'interface n'envoie que l'oscillation,
-et seulement avec l'option `--essai`.
+**État actuel :** le volet WinUI affiche l'état et commande marche/arrêt, consigne,
+modes et oscillation ; essayé sous Windows 11 avec un chauffage réel (D-009).
+L'option `--lecture-seule` retire les commandes. Un nouveau contrôle non essayé
+devra rester derrière une option `--essai` (D-009).
 
 ## Où trouver quoi
 
