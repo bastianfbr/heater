@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
 
 namespace Heater.App;
 
@@ -28,6 +29,7 @@ internal sealed class TargetControl
     private readonly TextBlock _text, _hint;
     private readonly Func<HeaterCommand, Task<CommandOutcome>> _send;
     private readonly Action<string> _report;
+    private Shape? _fill;
     private HeaterState? _state;
     private Brush _accent = Palette.Solid(0xC9C9C9);
     private bool _sending, _updating, _dirty;
@@ -46,6 +48,11 @@ internal sealed class TargetControl
         _hint = new TextBlock { FontSize = 12, Foreground = Palette.Solid(0xC5C5C5), Margin = new Thickness(0, 4, 0, 0) };
         AutomationProperties.SetName(_slider, "Consigne");
         bar.Visibility = Visibility.Collapsed;
+        _slider.Loaded += (_, _) =>
+        {
+            _fill = FindFill(_slider);
+            ApplyFill();
+        };
         for (var row = 0; row < 3; row++) host.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         Grid.SetRow(_ticks.Element, 1);
         Grid.SetRow(_hint, 2);
@@ -77,7 +84,25 @@ internal sealed class TargetControl
         _state = state;
         _accent = palette.Accent;
         foreach (var key in AccentKeys) _slider.Resources[key] = palette.Accent;
+        ApplyFill();
         Refresh();
+    }
+
+    // Le modèle lit la couleur du remplissage une seule fois : on la pose directement.
+    private void ApplyFill()
+    {
+        if (_fill is not null) _fill.Fill = _accent;
+    }
+
+    private static Shape? FindFill(DependencyObject parent)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is Shape { Name: "HorizontalDecreaseRect" } fill) return fill;
+            if (FindFill(child) is { } found) return found;
+        }
+        return null;
     }
 
     /// <summary>Clic sur une graduation : même chemin que le relâchement du curseur.</summary>
