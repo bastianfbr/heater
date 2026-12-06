@@ -26,10 +26,12 @@
             </Border>
             <StackPanel Spacing="8">
                 <Grid>
-                    <TextBlock Text="Consigne" />
+                    <TextBlock x:Name="TargetLabel" Text="Consigne" />
                     <TextBlock x:Name="TargetText" HorizontalAlignment="Right" FontWeight="SemiBold" />
                 </Grid>
-                <ProgressBar x:Name="TargetBar" Minimum="1" Maximum="37" AutomationProperties.Name="Consigne" />
+                <Grid x:Name="TargetHost">
+                    <ProgressBar x:Name="TargetBar" Minimum="1" Maximum="37" AutomationProperties.Name="Consigne" />
+                </Grid>
             </StackPanel>
             <Grid x:Name="Modes" Height="44" ColumnSpacing="4" ColumnDefinitions="*,*,*,*,*" />
             <Grid x:Name="Tiles" Height="64" ColumnSpacing="8" ColumnDefinitions="*,*,*" />
