@@ -1,6 +1,6 @@
 # Philips CX3120/01 : rétro-ingénierie du protocole local
 
-Relevé du 5 décembre 2026. Le 6 décembre 2026, deux commandes ont été essayées sur l'appareil : l'oscillation et la consigne (§2.2). Les autres n'ont jamais été envoyées.
+Relevé du 5 décembre 2026. Le 6 décembre 2026, trois commandes ont été essayées sur l'appareil : l'oscillation, la consigne et le mode, en partie pour ce dernier (§2.2). Les autres n'ont jamais été envoyées.
 
 Légende : **[Observé]** mesuré sur ton appareil · **[Source]** code communautaire, non testé ici · **[Hypothèse]** déduction.
 
@@ -22,7 +22,7 @@ Légende : **[Observé]** mesuré sur ton appareil · **[Source]** code communau
 | `/sys/dev/info` | GET | non | identité (nom, modèle, ids) | [Observé] |
 | `/sys/dev/sync` | POST | non | échange d'un compteur de session | [Observé] |
 | `/sys/dev/status` | GET + Observe | oui | état complet puis notifications | [Observé] |
-| `/sys/dev/control` | POST | oui | commandes | [Observé] pour l'oscillation et la consigne ; [Source], non testé pour le reste |
+| `/sys/dev/control` | POST | oui | commandes | [Observé] pour l'oscillation, la consigne et les modes Moyen et Bas ; [Source], non testé pour le reste |
 | `/.well-known/core` | GET | | répond 4.04 : pas de catalogue | [Observé] |
 
 **Découverte [Observé]** : un `GET /sys/dev/info` en broadcast reçoit une réponse. Le multicast CoAP 224.0.1.187 n'en reçoit pas.
@@ -65,6 +65,12 @@ réessaie qu'une fois (D-009).
 - Un clic sur une graduation du curseur (15 à 30 °C) envoie la même commande : confirmé, retour à la valeur d'origine possible.
 - Non noté : le mode du chauffage pendant l'essai. La consigne n'agit qu'en Auto+ [Source].
 
+**Essai des modes, 6 décembre 2026 [Observé]** (même firmware, boutons du volet lancé avec `--essai`) :
+
+- Le chauffage allumé en mode Bas, un clic sur Moyen (`D0310A` 3, `D0310C` 67) puis un clic sur Bas (`D0310A` 3, `D0310C` 66) : les deux fois, le volet a affiché « Confirmé », c'est-à-dire que l'état annoncé reflétait le mode demandé.
+- Non essayés : Auto+, Fort et Ventilation (commandes de la source, [Source]) ; la commande de mode sur un appareil éteint (elle l'allumerait [Supposé], les boutons sont donc désactivés à l'arrêt).
+- Non noté : la réaction visible de l'appareil et la poursuite des mises à jour pendant 2 minutes.
+
 ### 2.3 Cloud (non observé)
 
 Le nom du module Wi-Fi et `ConnectType: "Online"` suggèrent une liaison permanente vers AWS, utilisée par l'application Philips [Hypothèse]. Ce trafic ne passe pas par le Mac. Le voir demanderait une capture sur le routeur ou de faire transiter le chauffage par un point d'accès sous contrôle. Il est probablement en TLS, donc seuls les domaines et volumes seraient lisibles. Il n'est pas nécessaire pour une application locale.
@@ -100,7 +106,7 @@ Valeurs lues : chauffage allumé, mode bas, consigne 20, oscillation active, env
 | `D03240` | code erreur | 0 = aucun ; autres codes non documentés | 0 | lecture |
 | `D0310D` | vitesse ventilateur | sans effet connu sur la série 3000 | 1 | à éviter |
 
-Combinaisons de mode [Source] (avec `D03102: 1`) :
+Combinaisons de mode (avec `D03102: 1`) ; Bas et Moyen [Observé], les autres [Source] :
 
 | Mode | `D0310A` | `D0310C` |
 |---|---|---|
