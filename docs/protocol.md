@@ -1,6 +1,6 @@
 # Philips CX3120/01 : rétro-ingénierie du protocole local
 
-Relevé du 5 décembre 2026. Le 6 décembre 2026, trois commandes ont été essayées sur l'appareil : l'oscillation, la consigne et le mode, en partie pour ce dernier (§2.2). Les autres n'ont jamais été envoyées.
+Relevé du 5 décembre 2026. Le 6 décembre 2026, les quatre commandes ont été essayées sur l'appareil : l'oscillation, la consigne, les modes et la marche/arrêt (§2.2).
 
 Légende : **[Observé]** mesuré sur ton appareil · **[Source]** code communautaire, non testé ici · **[Hypothèse]** déduction.
 
@@ -22,7 +22,7 @@ Légende : **[Observé]** mesuré sur ton appareil · **[Source]** code communau
 | `/sys/dev/info` | GET | non | identité (nom, modèle, ids) | [Observé] |
 | `/sys/dev/sync` | POST | non | échange d'un compteur de session | [Observé] |
 | `/sys/dev/status` | GET + Observe | oui | état complet puis notifications | [Observé] |
-| `/sys/dev/control` | POST | oui | commandes | [Observé] pour l'oscillation, la consigne et les cinq modes ; [Source], non testé pour le reste |
+| `/sys/dev/control` | POST | oui | commandes | [Observé] pour l'oscillation, la consigne, les cinq modes et la marche/arrêt ; [Source], non testé pour le reste (minuterie, verrou, bip) |
 | `/.well-known/core` | GET | | répond 4.04 : pas de catalogue | [Observé] |
 
 **Découverte [Observé]** : un `GET /sys/dev/info` en broadcast reçoit une réponse. Le multicast CoAP 224.0.1.187 n'en reçoit pas.
@@ -71,6 +71,12 @@ réessaie qu'une fois (D-009).
 - Non essayée : la commande de mode sur un appareil éteint (elle l'allumerait [Supposé], les boutons sont donc désactivés à l'arrêt).
 - Non noté : la réaction visible de l'appareil pour chaque mode, le mode affiché par l'appareil à la fin de l'essai (retour à Bas indiqué par l'utilisateur) et la poursuite des mises à jour pendant 2 minutes.
 
+**Essai de la marche et de l'arrêt, 6 décembre 2026 [Observé]** (même firmware, interrupteur du volet lancé avec `--essai`) :
+
+- Arrêt (`D03102` 0) : un clic, le volet a affiché « Confirmé ».
+- Marche (`D03102` 1) : essayée ensuite ; l'utilisateur a indiqué que tout était bon (« tout est bon »), sans autre détail.
+- Non noté : le message exact du pied pour la marche, le mode dans lequel l'appareil est reparti (resté [Supposé] : l'appareil reprend un mode), et la poursuite des mises à jour après l'arrêt et la marche.
+
 ### 2.3 Cloud (non observé)
 
 Le nom du module Wi-Fi et `ConnectType: "Online"` suggèrent une liaison permanente vers AWS, utilisée par l'application Philips [Hypothèse]. Ce trafic ne passe pas par le Mac. Le voir demanderait une capture sur le routeur ou de faire transiter le chauffage par un point d'accès sous contrôle. Il est probablement en TLS, donc seuls les domaines et volumes seraient lisibles. Il n'est pas nécessaire pour une application locale.
@@ -91,7 +97,7 @@ Valeurs lues : chauffage allumé, mode bas, consigne 20, oscillation active, env
 
 | Clé | Rôle | Valeurs | Lu | Écriture |
 |---|---|---|---|---|
-| `D03102` | alimentation | 0 / 1 | 1 | oui |
+| `D03102` | alimentation | 0 / 1 | 1 | oui [Observé] |
 | `D0310A` | famille de mode | 1 ventilation, 3 chauffe | 3 | oui |
 | `D0310C` | mode | 0 Auto+, 65 fort, 67 moyen, 66 bas, -127 ventilation | 66 | oui |
 | `D0310E` | consigne (°C) | 1 à 37 | 20 | oui [Observé] |
