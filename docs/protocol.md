@@ -1,6 +1,6 @@
 # Philips CX3120/01 : rétro-ingénierie du protocole local
 
-Relevé du 5 décembre 2026. Aucune commande n'a été envoyée au chauffage.
+Relevé du 5 décembre 2026. Le 6 décembre 2026, une seule commande a été essayée sur l'appareil : l'oscillation (§2.2). Les autres n'ont jamais été envoyées.
 
 Légende : **[Observé]** mesuré sur ton appareil · **[Source]** code communautaire, non testé ici · **[Hypothèse]** déduction.
 
@@ -22,7 +22,7 @@ Légende : **[Observé]** mesuré sur ton appareil · **[Source]** code communau
 | `/sys/dev/info` | GET | non | identité (nom, modèle, ids) | [Observé] |
 | `/sys/dev/sync` | POST | non | échange d'un compteur de session | [Observé] |
 | `/sys/dev/status` | GET + Observe | oui | état complet puis notifications | [Observé] |
-| `/sys/dev/control` | POST | oui | commandes | [Source], non testé |
+| `/sys/dev/control` | POST | oui | commandes | [Observé] pour l'oscillation ; [Source], non testé pour le reste |
 | `/.well-known/core` | GET | | répond 4.04 : pas de catalogue | [Observé] |
 
 **Découverte [Observé]** : un `GET /sys/dev/info` en broadcast reçoit une réponse. Le multicast CoAP 224.0.1.187 n'en reçoit pas.
@@ -49,6 +49,14 @@ Réponse attendue, en clair : `{"status":"success"}`. En cas d'échec : refaire 
 Messages `sync` et `control` envoyés en non confirmable [Source]. Heater ne
 réessaie qu'une fois (D-009).
 
+**Essai de l'oscillation, 6 décembre 2026 [Observé]** (firmware 0.3.9, volet lancé avec `--essai`) :
+
+- Le firmware accepte la forme de commande tirée d'aioairctrl : POST non confirmable, compteur du `sync` + 1, `D0320F` à 0 ou 45.
+- Un clic : la grille de l'appareil a bougé, le volet a affiché « Confirmé », c'est-à-dire que l'état notifié reflétait la commande.
+- Un second clic a rétabli l'état d'origine, avec le même résultat.
+- Pendant les 2 minutes suivantes, les mises à jour ont continué : le `sync` envoyé pendant l'abonnement n'a pas coupé les notifications.
+- Non observé : si le code s'est réabonné de lui-même après un silence (rien ne l'indique, le journal n'a pas été examiné).
+
 ### 2.3 Cloud (non observé)
 
 Le nom du module Wi-Fi et `ConnectType: "Online"` suggèrent une liaison permanente vers AWS, utilisée par l'application Philips [Hypothèse]. Ce trafic ne passe pas par le Mac. Le voir demanderait une capture sur le routeur ou de faire transiter le chauffage par un point d'accès sous contrôle. Il est probablement en TLS, donc seuls les domaines et volumes seraient lisibles. Il n'est pas nécessaire pour une application locale.
@@ -73,7 +81,7 @@ Valeurs lues : chauffage allumé, mode bas, consigne 20, oscillation active, env
 | `D0310A` | famille de mode | 1 ventilation, 3 chauffe | 3 | oui |
 | `D0310C` | mode | 0 Auto+, 65 fort, 67 moyen, 66 bas, -127 ventilation | 66 | oui |
 | `D0310E` | consigne (°C) | 1 à 37 | 20 | oui |
-| `D0320F` | oscillation | 0 / 45 | 45 | oui |
+| `D0320F` | oscillation | 0 / 45 | 45 | oui [Observé] |
 | `D03103` | verrou enfant | 0 / 1 | 0 | oui |
 | `D03110` | minuterie (index) | 0 arrêt, 2 = 1 h … 13 = 12 h | 0 | oui |
 | `D03130` | bip | 0 / 100 | 100 | à tester (non exposé par l'intégration pour ce modèle) |
