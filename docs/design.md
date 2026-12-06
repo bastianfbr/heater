@@ -9,7 +9,7 @@ zone de notification et fermée par un clic à l'extérieur. Thème sombre Fluen
 police Segoe UI Variable.
 
 De haut en bas : nom et marche/arrêt, température de la pièce avec l'état écrit,
-curseur de consigne (1 à 37 °C), cinq modes, tuiles oscillation / verrou enfant /
+curseur de consigne (15 à 30 °C, un cran par degré ; avec `--essai`, la fenêtre fait 480 de haut), cinq modes, tuiles oscillation / verrou enfant /
 bips, minuterie en pied.
 
 | État | Couleur |

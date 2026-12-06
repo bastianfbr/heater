@@ -1,6 +1,6 @@
 # Philips CX3120/01 : rétro-ingénierie du protocole local
 
-Relevé du 5 décembre 2026. Le 6 décembre 2026, une seule commande a été essayée sur l'appareil : l'oscillation (§2.2). Les autres n'ont jamais été envoyées.
+Relevé du 5 décembre 2026. Le 6 décembre 2026, deux commandes ont été essayées sur l'appareil : l'oscillation et la consigne (§2.2). Les autres n'ont jamais été envoyées.
 
 Légende : **[Observé]** mesuré sur ton appareil · **[Source]** code communautaire, non testé ici · **[Hypothèse]** déduction.
 
@@ -22,7 +22,7 @@ Légende : **[Observé]** mesuré sur ton appareil · **[Source]** code communau
 | `/sys/dev/info` | GET | non | identité (nom, modèle, ids) | [Observé] |
 | `/sys/dev/sync` | POST | non | échange d'un compteur de session | [Observé] |
 | `/sys/dev/status` | GET + Observe | oui | état complet puis notifications | [Observé] |
-| `/sys/dev/control` | POST | oui | commandes | [Observé] pour l'oscillation ; [Source], non testé pour le reste |
+| `/sys/dev/control` | POST | oui | commandes | [Observé] pour l'oscillation et la consigne ; [Source], non testé pour le reste |
 | `/.well-known/core` | GET | | répond 4.04 : pas de catalogue | [Observé] |
 
 **Découverte [Observé]** : un `GET /sys/dev/info` en broadcast reçoit une réponse. Le multicast CoAP 224.0.1.187 n'en reçoit pas.
@@ -55,7 +55,15 @@ réessaie qu'une fois (D-009).
 - Un clic : la grille de l'appareil a bougé, le volet a affiché « Confirmé », c'est-à-dire que l'état notifié reflétait la commande.
 - Un second clic a rétabli l'état d'origine, avec le même résultat.
 - Pendant les 2 minutes suivantes, les mises à jour ont continué : le `sync` envoyé pendant l'abonnement n'a pas coupé les notifications.
-- Non observé : si le code s'est réabonné de lui-même après un silence (rien ne l'indique, le journal n'a pas été examiné).
+- Non observé (oscillation) : si le code s'est réabonné de lui-même après un silence (rien ne l'indique, le journal n'a pas été examiné).
+
+**Essai de la consigne, 6 décembre 2026 [Observé]** (même firmware, curseur du volet lancé avec `--essai`) :
+
+- `D0310E` s'écrit comme `D0320F` : même forme de commande, accueillie par l'appareil.
+- Aucun envoi pendant le glissement du curseur ; la commande part au relâchement.
+- Le volet a confirmé l'envoi, l'appareil a pris la nouvelle consigne, et le retour à la valeur d'origine a donné le même résultat. Les mises à jour ont continué pendant les 2 minutes suivantes.
+- Un clic sur une graduation du curseur (15 à 30 °C) envoie la même commande : confirmé, retour à la valeur d'origine possible.
+- Non noté : le mode du chauffage pendant l'essai. La consigne n'agit qu'en Auto+ [Source].
 
 ### 2.3 Cloud (non observé)
 
@@ -80,7 +88,7 @@ Valeurs lues : chauffage allumé, mode bas, consigne 20, oscillation active, env
 | `D03102` | alimentation | 0 / 1 | 1 | oui |
 | `D0310A` | famille de mode | 1 ventilation, 3 chauffe | 3 | oui |
 | `D0310C` | mode | 0 Auto+, 65 fort, 67 moyen, 66 bas, -127 ventilation | 66 | oui |
-| `D0310E` | consigne (°C) | 1 à 37 | 20 | oui |
+| `D0310E` | consigne (°C) | 1 à 37 | 20 | oui [Observé] |
 | `D0320F` | oscillation | 0 / 45 | 45 | oui [Observé] |
 | `D03103` | verrou enfant | 0 / 1 | 0 | oui |
 | `D03110` | minuterie (index) | 0 arrêt, 2 = 1 h … 13 = 12 h | 0 | oui |

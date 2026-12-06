@@ -10,16 +10,22 @@ public sealed partial class FlyoutWindow : Window
 {
     private readonly FlyoutPlacement _placement;
     private readonly Indicators _indicators;
+    private readonly TargetControl? _target;
     private DateTimeOffset _hiddenAt;
 
     public FlyoutWindow(Func<HeaterCommand, Task<CommandOutcome>>? send = null)
     {
         InitializeComponent();
         Title = "Chauffage";
-        _placement = new FlyoutPlacement(this, width: 360, height: 420);
+        _placement = new FlyoutPlacement(this, width: 360, height: send is null ? 420 : 480); // le curseur gradué est plus haut
         var oscillation = send is null ? null
             : new CommandTile("Oscillation", s => s.Oscillating, HeaterCommand.Oscillation, send, text => FooterText.Text = text);
-        if (send is not null) FooterText.Text = "Mode essai";
+        if (send is not null)
+        {
+            FooterText.Text = "Mode essai";
+            _target = new TargetControl(TargetHost, TargetBar, TargetText, send, text => FooterText.Text = text);
+            TargetLabel.Text = "Consigne";
+        }
         _indicators = new Indicators(Modes, Tiles, oscillation);
 
         Activated += (_, e) =>
@@ -60,9 +66,13 @@ public sealed partial class FlyoutWindow : Window
         StatusText.Foreground = palette.Accent;
         Card.Background = palette.Tint;
         Card.BorderBrush = palette.Edge;
-        TargetText.Text = state is null ? "–" : $"{state.TargetTemperature} °C";
-        TargetBar.Value = state?.TargetTemperature ?? 1;
-        TargetBar.Foreground = palette.Accent;
+        if (_target is null)
+        {
+            TargetText.Text = state is null ? "–" : $"{state.TargetTemperature} °C";
+            TargetBar.Value = state?.TargetTemperature ?? 1;
+            TargetBar.Foreground = palette.Accent;
+        }
+        else _target.Show(state, palette);
         TimerText.Text = state is null ? "" : $"Minuterie : {StateText.Timer(state)}";
         _indicators.Show(state, palette);
     }
