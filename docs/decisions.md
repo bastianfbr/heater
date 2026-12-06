@@ -24,7 +24,7 @@ par de vrais contrôles quand les commandes arriveront.
 
 ## D-007 : releases automatiques depuis toute branche
 Chaque branche poussée produit une préversion `vX.Y.Z-preview.N` (les 5 dernières
-sont gardées) ; les versions stables viennent des étiquettes `vX.Y.Z`. Toutes
+sont gardées), `X.Y.Z` venant au besoin du fichier `version-cible` ; les versions stables viennent des étiquettes `vX.Y.Z`. Toutes
 s'intitulent « Heater <étiquette> ». La compilation Windows vit dans `release.yml` pour ne pas la
 payer deux fois.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Génère la bannière et les aperçus (illustrations du volet). Nécessite Google Chrome."""
+"""Génère la bannière, les aperçus et la couverture GitHub (illustrations du volet). Nécessite Google Chrome."""
 import pathlib
 import subprocess
 import sys
@@ -45,12 +45,12 @@ def flyout(state):
 <div class="r f"><span style="color:#c5c5c5">Lecture seule</span><span>Minuterie : Désactivée</span></div></div>"""
 
 
-def render(name, width, height, body):
+def render(name, width, height, body, scale=2):
     with tempfile.TemporaryDirectory() as tmp:
         page = pathlib.Path(tmp) / "page.html"
         page.write_text(CSS + body)
         subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={tmp}/profile",
-                        "--force-device-scale-factor=2", f"--window-size={width},{height}",
+                        f"--force-device-scale-factor={scale}", f"--window-size={width},{height}",
                         f"--screenshot={VISUALS / name}", page.as_uri()],
                        check=True, capture_output=True, timeout=60)
 
@@ -64,4 +64,11 @@ render("banniere.png", 1280, 520, f"""<div style="width:1280px;height:520px;disp
 
 cells = "".join(f'<div style="display:flex;flex-direction:column;gap:14px;align-items:center">{flyout(s)}<div style="font-size:18px;font-weight:600">{s}</div></div>' for s in STATES)
 render("apercu.png", 1600, 540, f'<div style="width:1600px;height:540px;display:flex;justify-content:center;align-items:center;gap:32px">{cells}</div>')
+# Aperçu social du dépôt : 1280x640 exactement, à téléverser dans les réglages GitHub.
+render("cover.png", 1280, 640, f"""<div style="width:1280px;height:640px;display:flex;align-items:center;justify-content:space-between;padding:0 80px;background:radial-gradient(circle at 80% 50%,#3a281c,#161616 55%)">
+<div style="display:flex;flex-direction:column;gap:22px;max-width:600px">{logo}
+<div style="font-size:88px;line-height:96px;font-weight:600">Heater</div>
+<div style="font-size:32px;line-height:44px;color:#d6d6d6">Ton chauffage Philips à un clic de l’horloge Windows.</div>
+<div style="font-size:22px;color:#FF8C42;font-weight:600">Windows 11 · en local · sans cloud</div></div>
+<div style="zoom:1.2">{flyout("Chauffe")}</div></div>""", scale=1)
 print("Images générées.")
