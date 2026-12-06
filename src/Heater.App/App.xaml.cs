@@ -21,10 +21,14 @@ public partial class App : Application
         if (Environment.GetCommandLineArgs().Contains("--demo"))
             _fake = new FakeHeater(new IPEndPoint(IPAddress.Loopback, 0), TimeSpan.FromSeconds(2));
 
-        _flyout = new FlyoutWindow();
+        var monitor = new HeaterMonitor(LocateAsync);
+        // --essai : active les commandes pas encore validées sur l'appareil (D-009).
+        Func<HeaterCommand, Task<CommandOutcome>>? send = Environment.GetCommandLineArgs().Contains("--essai")
+            ? command => Task.Run(() => monitor.SendAsync(command, _stop.Token))
+            : null;
+        _flyout = new FlyoutWindow(send);
         _tray = new TrayIcon(_flyout.Toggle, QuitAsync);
         var ui = DispatcherQueue.GetForCurrentThread();
-        var monitor = new HeaterMonitor(LocateAsync);
         _ = Task.Run(() => monitor.RunAsync(state => ui.TryEnqueue(() =>
         {
             _flyout.Show(state);

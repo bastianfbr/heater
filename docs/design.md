@@ -1,7 +1,8 @@
 # Maquette retenue : C2, volet près de l'horloge
 
 En lecture seule, l'interrupteur, le curseur, les modes et les tuiles sont des
-témoins (D-006).
+témoins (D-006). Avec `--essai`, la tuile oscillation devient un bouton, actif
+quand le chauffage est allumé, et le pied écrit le résultat de la commande.
 
 Fenêtre de 360 × 420, sans barre de titre, ouverte par un clic sur l'icône de
 zone de notification et fermée par un clic à l'extérieur. Thème sombre Fluent,

@@ -36,7 +36,9 @@ volet, clic droit pour quitter. L'option `--demo` utilise un faux chauffage.
 - **Se reconnecte** quand le chauffage se tait ou change d'adresse.
 
 > [!IMPORTANT]
-> **Lecture seule.** Heater n'envoie aucune commande : il ne peut ni allumer ni régler le chauffage.
+> **Sans option, lecture seule** : Heater ne peut ni allumer ni régler le chauffage.
+> L'option `--essai` active des commandes en cours de validation (pour l'instant
+> l'oscillation) : à n'utiliser que devant l'appareil.
 
 ## Compatibilité et dépannage
 
