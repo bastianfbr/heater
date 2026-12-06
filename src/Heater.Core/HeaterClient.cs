@@ -9,11 +9,11 @@ namespace Heater.Core;
 
 public sealed record DiscoveredHeater(IPEndPoint EndPoint, HeaterInfo Info);
 
-/// <summary>Client en LECTURE SEULE : il n'existe volontairement aucune méthode de commande.</summary>
+/// <summary>Découverte et suivi de l'état. Il ne modifie rien : voir <see cref="HeaterControl"/>.</summary>
 public sealed class HeaterClient(IPEndPoint endPoint)
 {
     public const int DefaultPort = 5683;
-    private const string InfoPath = "/sys/dev/info", SyncPath = "/sys/dev/sync", StatusPath = "/sys/dev/status";
+    private const string InfoPath = "/sys/dev/info", StatusPath = "/sys/dev/status";
 
     public TimeSpan ReplyTimeout { get; init; } = TimeSpan.FromSeconds(3);
     /// <summary>Sans notification pendant ce délai, l'abonnement est refait.</summary>
@@ -23,7 +23,7 @@ public sealed class HeaterClient(IPEndPoint endPoint)
         IEnumerable<IPEndPoint> targets, TimeSpan duration, CancellationToken ct = default)
     {
         using var udp = new UdpClient(new IPEndPoint(IPAddress.Any, 0)) { EnableBroadcast = true };
-        var request = Request(CoapType.NonConfirmable, CoapMessage.Get, InfoPath);
+        var request = CoapExchange.Request(CoapType.NonConfirmable, CoapMessage.Get, InfoPath);
         foreach (var target in targets)
         {
             try { await udp.SendAsync(request.Encode(), target, ct); }
@@ -61,9 +61,9 @@ public sealed class HeaterClient(IPEndPoint endPoint)
             CoapMessage? subscription = null;
             try
             {
-                if (await SyncAsync(udp, ct))
+                if (await CoapExchange.SyncAsync(udp, ReplyTimeout, ct) is not null)
                 {
-                    subscription = Request(CoapType.Confirmable, CoapMessage.Get, StatusPath, observe: true);
+                    subscription = CoapExchange.Request(CoapType.Confirmable, CoapMessage.Get, StatusPath, observe: true);
                     await udp.SendAsync(subscription.Encode(), ct);
                 }
             }
@@ -72,7 +72,7 @@ public sealed class HeaterClient(IPEndPoint endPoint)
             while (subscription is not null)
             {
                 CoapMessage? message;
-                try { message = await ReceiveAsync(udp, subscription.Token, SilenceTimeout, ct); }
+                try { message = await CoapExchange.ReceiveAsync(udp, subscription.Token, SilenceTimeout, ct); }
                 catch (SocketException) { break; }
                 if (message is null) break;
                 if (message.Code != CoapMessage.Content) continue;
@@ -83,44 +83,6 @@ public sealed class HeaterClient(IPEndPoint endPoint)
 
             if (subscription is null) await Task.Delay(ReplyTimeout, ct);
         }
-    }
-
-    private async Task<bool> SyncAsync(UdpClient udp, CancellationToken ct)
-    {
-        var nonce = Encoding.ASCII.GetBytes(Convert.ToHexString(RandomNumberGenerator.GetBytes(4)));
-        var request = Request(CoapType.NonConfirmable, CoapMessage.Post, SyncPath) with { Payload = nonce };
-        await udp.SendAsync(request.Encode(), ct);
-        return await ReceiveAsync(udp, request.Token, ReplyTimeout, ct) is { Payload.Length: > 0 };
-    }
-
-    /// <summary>Attend la réponse portant ce jeton. Null après le délai.</summary>
-    private static async Task<CoapMessage?> ReceiveAsync(UdpClient udp, byte[] token, TimeSpan timeout, CancellationToken ct)
-    {
-        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        limit.CancelAfter(timeout);
-        try
-        {
-            while (true)
-            {
-                var message = CoapMessage.Decode((await udp.ReceiveAsync(limit.Token)).Buffer);
-                if (message is null || message.Code == CoapMessage.Empty || !message.Token.SequenceEqual(token)) continue;
-                if (message.Type == CoapType.Confirmable)
-                    await udp.SendAsync(new CoapMessage(CoapType.Acknowledgement, CoapMessage.Empty, message.MessageId, []).Encode(), limit.Token);
-                return message;
-            }
-        }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-        {
-            return null;
-        }
-    }
-
-    private static CoapMessage Request(CoapType type, byte code, string path, bool observe = false)
-    {
-        var message = new CoapMessage(type, code, (ushort)RandomNumberGenerator.GetInt32(65536), RandomNumberGenerator.GetBytes(4));
-        if (observe) message.Options.Add((CoapMessage.Observe, []));
-        message.Options.AddRange(CoapMessage.PathOptions(path));
-        return message;
     }
 
     private static HeaterInfo? ParseInfo(byte[] payload)

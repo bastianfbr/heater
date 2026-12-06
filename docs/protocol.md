@@ -46,6 +46,8 @@ Envoi [Source, aioairctrl] : incrémenter le compteur reçu au `sync` avant chaq
 ```
 
 Réponse attendue, en clair : `{"status":"success"}`. En cas d'échec : refaire un `sync` et réessayer.
+Messages `sync` et `control` envoyés en non confirmable [Source]. Heater ne
+réessaie qu'une fois (D-009).
 
 ### 2.3 Cloud (non observé)
 
