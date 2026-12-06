@@ -22,8 +22,8 @@ fi
 gh release create "$TAG" "$dist"/* $target $flags --title "Heater $TAG" --notes-file "$notes"
 
 # Ne garde que les dernières préversions automatiques ; les autres releases restent.
-gh release list --limit 100 --json tagName,createdAt \
-  --jq '[.[] | select(.tagName | test("^v[0-9]+\\.[0-9]+\\.[0-9]+-preview\\.[0-9]+$"))]
-        | sort_by(.createdAt) | reverse | .[].tagName' |
+gh release list --limit 100 --json tagName,publishedAt \
+  --jq '[.[] | select(.tagName | test("^v[0-9]+\\.[0-9]+\\.[0-9]+-preview([.-][0-9]+)?$"))]
+        | sort_by(.publishedAt) | reverse | .[].tagName' |
   tail -n +$((keep + 1)) |
   while read -r old; do gh release delete "$old" --yes --cleanup-tag; done

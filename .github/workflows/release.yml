@@ -1,6 +1,6 @@
 name: Release
 
-# Toute branche poussée : préversion vX.Y.Z-preview.N (les 5 dernières sont gardées).
+# Toute branche poussée : préversion vX.Y.Z-preview, puis -2, -3… (les 5 dernières sont gardées).
 # Étiquette v1.2.3 (sur n'importe quelle branche) : release versionnée et conservée.
 on:
   push:
@@ -10,7 +10,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: release-${{ github.ref }}
+  # Les préversions se numérotent l'une après l'autre, toutes branches confondues.
+  group: release-${{ github.ref_type == 'tag' && github.ref || 'preview' }}
 
 permissions:
   contents: read
@@ -27,7 +28,7 @@ jobs:
         with:
           fetch-depth: 0 # la version dépend des étiquettes
       - id: meta
-        run: sh scripts/release-meta.sh "$GITHUB_REF_TYPE" "$GITHUB_REF_NAME" "$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+        run: sh scripts/release-meta.sh "$GITHUB_REF_TYPE" "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
