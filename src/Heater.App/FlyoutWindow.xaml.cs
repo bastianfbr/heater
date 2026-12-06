@@ -5,19 +5,22 @@ using Windows.System;
 
 namespace Heater.App;
 
-/// <summary>Volet C2. Lecture seule : il affiche, il ne commande rien.</summary>
+/// <summary>Volet C2. Sans moyen d'envoi, il affiche et ne commande rien.</summary>
 public sealed partial class FlyoutWindow : Window
 {
     private readonly FlyoutPlacement _placement;
     private readonly Indicators _indicators;
     private DateTimeOffset _hiddenAt;
 
-    public FlyoutWindow()
+    public FlyoutWindow(Func<HeaterCommand, Task<CommandOutcome>>? send = null)
     {
         InitializeComponent();
         Title = "Chauffage";
         _placement = new FlyoutPlacement(this, width: 360, height: 420);
-        _indicators = new Indicators(Modes, Tiles);
+        var oscillation = send is null ? null
+            : new CommandTile("Oscillation", s => s.Oscillating, HeaterCommand.Oscillation, send, text => FooterText.Text = text);
+        if (send is not null) FooterText.Text = "Mode essai";
+        _indicators = new Indicators(Modes, Tiles, oscillation);
 
         Activated += (_, e) =>
         {

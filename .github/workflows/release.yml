@@ -70,7 +70,7 @@ jobs:
         if: matrix.runtime == 'win-x64'
         shell: pwsh
         run: |
-          $app = Start-Process "dist/Heater-$env:VERSION-win-x64.exe" -ArgumentList '--demo' -PassThru
+          $app = Start-Process "dist/Heater-$env:VERSION-win-x64.exe" -ArgumentList '--demo', '--essai' -PassThru
           Start-Sleep -Seconds 25
           if ($app.HasExited) {
             Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2; StartTime = (Get-Date).AddMinutes(-3) } -ErrorAction SilentlyContinue |

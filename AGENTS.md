@@ -6,7 +6,8 @@ en C# / .NET 11 ; l'interface est un volet WinUI 3 près de l'horloge Windows.
 
 **État actuel :** le volet WinUI affiche l'état ; il a été essayé sous Windows 11
 avec un chauffage réel. `Heater.Core` sait envoyer quatre commandes (D-009),
-jamais encore essayées sur l'appareil ; l'interface n'en envoie aucune.
+jamais encore essayées sur l'appareil ; l'interface n'envoie que l'oscillation,
+et seulement avec l'option `--essai`.
 
 ## Où trouver quoi
 
