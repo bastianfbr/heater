@@ -135,6 +135,8 @@ internal sealed class TargetControl
         _text.Text = _state is null || shown is null ? "–" : $"{shown} °C";
         AutomationProperties.SetName(_slider, $"Consigne : {_text.Text}");
         _ticks.Show(shown, _slider.IsEnabled, _accent);
-        _hint.Text = _state?.Mode == HeaterMode.AutoPlus ? $"De {Lowest} à {Highest} °C" : "La consigne s’applique en mode Auto+";
+        var autoPlus = _state is null || _state.Mode == HeaterMode.AutoPlus;
+        _hint.Text = autoPlus ? "" : "La consigne s’applique en mode Auto+";
+        _hint.Visibility = autoPlus ? Visibility.Collapsed : Visibility.Visible;
     }
 }
