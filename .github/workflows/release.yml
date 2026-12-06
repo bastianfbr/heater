@@ -1,6 +1,6 @@
 name: Release
 
-# Toute branche poussée : préversion vX.Y.Z-preview, puis -2, -3… (les 5 dernières sont gardées).
+# Toute branche poussée : préversion vX.Y.Z-preview, puis -2, -3… (toutes sont gardées).
 # Étiquette v1.2.3 (sur n'importe quelle branche) : release versionnée et conservée.
 on:
   push:
