@@ -62,6 +62,7 @@ réessaie qu'une fois (D-009).
 - `D0310E` s'écrit comme `D0320F` : même forme de commande, accueillie par l'appareil.
 - Aucun envoi pendant le glissement du curseur ; la commande part au relâchement.
 - Le volet a confirmé l'envoi, l'appareil a pris la nouvelle consigne, et le retour à la valeur d'origine a donné le même résultat. Les mises à jour ont continué pendant les 2 minutes suivantes.
+- Un clic sur une graduation du curseur (15 à 30 °C) envoie la même commande : confirmé, retour à la valeur d'origine possible.
 - Non noté : le mode du chauffage pendant l'essai. La consigne n'agit qu'en Auto+ [Source].
 
 ### 2.3 Cloud (non observé)
