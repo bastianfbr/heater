@@ -11,6 +11,7 @@ public sealed partial class FlyoutWindow : Window
     private readonly FlyoutPlacement _placement;
     private readonly Indicators _indicators;
     private readonly TargetControl? _target;
+    private readonly PowerSwitch? _power;
     private DateTimeOffset _hiddenAt;
 
     public FlyoutWindow(Func<HeaterCommand, Task<CommandOutcome>>? send = null)
@@ -25,6 +26,7 @@ public sealed partial class FlyoutWindow : Window
             FooterText.Text = "Mode essai";
             _target = new TargetControl(TargetHost, TargetBar, TargetText, send, text => FooterText.Text = text);
             TargetLabel.Text = "Consigne";
+            _power = new PowerSwitch(PowerHost, PowerText, send, text => FooterText.Text = text);
         }
         _indicators = new Indicators(Modes, Tiles, oscillation,
             send is null ? null : grid => new ModeButtons(grid, send, text => FooterText.Text = text));
@@ -62,6 +64,7 @@ public sealed partial class FlyoutWindow : Window
         NameText.Text = state?.Name ?? "Chauffage";
         LinkText.Text = state is null ? "Recherche sur le réseau…" : $"Mis à jour à {DateTime.Now:HH:mm:ss}";
         PowerText.Text = state is null ? "" : state.IsOn ? "Allumé" : "Éteint";
+        _power?.Show(state, palette);
         RoomText.Text = state is null ? "–" : $"{state.RoomTemperature:0.0}°";
         StatusText.Text = state is null ? "Hors de portée" : StateText.Status(state);
         StatusText.Foreground = palette.Accent;
