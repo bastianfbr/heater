@@ -13,10 +13,13 @@ internal sealed class Indicators
 
     private readonly CommandTile? _oscillation;
 
-    public Indicators(Grid modes, Grid tiles, CommandTile? oscillation = null)
+    private readonly ModeButtons? _modeButtons;
+
+    public Indicators(Grid modes, Grid tiles, CommandTile? oscillation = null, Func<Grid, ModeButtons>? modeButtons = null)
     {
         _oscillation = oscillation;
-        foreach (var (mode, label, name) in new[]
+        _modeButtons = modeButtons?.Invoke(modes);
+        foreach (var (mode, label, name) in _modeButtons is not null ? [] : new[]
         {
             (HeaterMode.AutoPlus, "Auto+", "Auto+"), (HeaterMode.Low, "Bas", "Chauffe basse"),
             (HeaterMode.Medium, "Moyen", "Chauffe moyenne"), (HeaterMode.High, "Fort", "Chauffe forte"),
@@ -54,6 +57,7 @@ internal sealed class Indicators
             text.Foreground = Palette.Solid(active ? 0x1A1A1A : 0xFFFFFF);
             AutomationProperties.SetName(text, active ? $"{name}, actif" : name);
         }
+        _modeButtons?.Show(state, palette);
         _oscillation?.Show(state, palette);
         foreach (var (name, read, box, status) in _tiles)
         {
