@@ -18,6 +18,9 @@ internal sealed class TargetControl
         "SliderTrackValueFill", "SliderTrackValueFillPointerOver", "SliderTrackValueFillPressed", "SliderThumbBackground",
     ];
 
+    /// <summary>Plage proposée par le curseur ; l'appareil accepte 1 à 37 (<see cref="HeaterCommand"/>).</summary>
+    internal const int Lowest = 15, Highest = 30;
+
     private readonly Slider _slider;
     private readonly TextBlock _text;
     private readonly Func<HeaterCommand, Task<CommandOutcome>> _send;
@@ -32,9 +35,11 @@ internal sealed class TargetControl
         _report = report;
         _slider = new Slider
         {
-            Minimum = HeaterCommand.MinTarget, Maximum = HeaterCommand.MaxTarget, StepFrequency = 1,
+            Minimum = Lowest, Maximum = Highest, StepFrequency = 1,
+            TickFrequency = 1, TickPlacement = TickPlacement.BottomRight,
             SnapsTo = SliderSnapsTo.StepValues, IsEnabled = false,
         };
+        _slider.Resources["SliderTickBarFill"] = Palette.Solid(0xA0A0A0);
         AutomationProperties.SetName(_slider, "Consigne");
         host.Children.Add(_slider);
         bar.Visibility = Visibility.Collapsed;
@@ -107,7 +112,9 @@ internal sealed class TargetControl
 
     private void ShowValue()
     {
-        _text.Text = _state is null ? "–" : $"{(int)Math.Round(_slider.Value)} °C";
+        // Hors geste, on écrit la consigne réelle : elle peut sortir de la plage du curseur.
+        var shown = _dirty || _sending ? (int)Math.Round(_slider.Value) : _state?.TargetTemperature;
+        _text.Text = _state is null || shown is null ? "–" : $"{shown} °C";
         AutomationProperties.SetName(_slider, $"Consigne : {_text.Text}");
     }
 }
