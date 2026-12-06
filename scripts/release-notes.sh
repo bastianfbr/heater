@@ -74,13 +74,18 @@ Pour essayer sans chauffage :
 ## Changements${since:+ $since}
 MD
 
-changes=$(
-  section "Nouveautés" "feat"
-  section "Corrections" "fix"
-  section "Performances" "perf"
-  section "Sous le capot" "refactor|build|ci|test|chore|revert"
-  section "Documentation" "docs"
-)
+# Un texte écrit à la main (docs/notes/<X.Y.Z>.md) remplace la liste des commits ;
+# sinon, seuls les changements visibles sont listés.
+notes=docs/notes/${VERSION%%-*}.md
+if [ -f "$notes" ]; then
+  changes=$(printf '\n'; cat "$notes")
+else
+  changes=$(
+    section "Nouveautés" "feat"
+    section "Corrections" "fix"
+    section "Performances" "perf"
+  )
+fi
 if [ -n "$changes" ]; then
   printf '%s\n' "$changes" | sed '1{/^$/d;}' | { echo; cat; }
 else
