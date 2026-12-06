@@ -84,7 +84,7 @@ L'outil en ligne de commande accepte aussi `discover` et `watch <ip-du-chauffage
 
 | Action | Résultat |
 | --- | --- |
-| pousser une branche (hors documentation) | préversion `Heater vX.Y.Z-preview.N` ; les 5 dernières sont gardées |
+| pousser une branche (hors documentation) | préversion unique `Heater vX.Y.Z-preview`, remplacée à chaque fois |
 | pousser une étiquette `v1.2.3` | release `Heater v1.2.3`, marquée « Latest » |
 | pousser une étiquette `v1.2.3-rc.1` | préversion versionnée, conservée |
 | ajouter `[skip ci]` au dernier commit poussé | aucune exécution, donc aucune release |

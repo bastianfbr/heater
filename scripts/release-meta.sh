@@ -1,10 +1,10 @@
 #!/bin/sh
-# Calcule l'étiquette et la version. Usage : release-meta.sh <branch|tag> <nom> <numéro>
-# Étiquette poussée : reprise telle quelle. Branche : vX.Y.Z-preview.<numéro>,
+# Calcule l'étiquette et la version. Usage : release-meta.sh <branch|tag> <nom>
+# Étiquette poussée : reprise telle quelle. Branche : vX.Y.Z-preview,
 # où X.Y.Z suit la dernière version stable (0.1.0 s'il n'y en a aucune),
 # ou vaut la version du fichier version-cible quand elle est plus grande.
 set -eu
-type=$1 name=$2 number=$3
+type=$1 name=$2
 if [ "$type" = tag ]; then
   version=${name#v}
   if ! printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
@@ -27,7 +27,7 @@ else
     fi
     next=$(printf '%s\n%s\n' "$next" "$target" | sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1)
   fi
-  version=$next-preview.$number
+  version=$next-preview
 fi
 echo "version=$version"
 echo "tag=v$version"

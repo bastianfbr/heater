@@ -1,6 +1,6 @@
 name: Release
 
-# Toute branche poussée : préversion vX.Y.Z-preview.N (les 5 dernières sont gardées).
+# Toute branche poussée : préversion unique vX.Y.Z-preview, remplacée à chaque fois.
 # Étiquette v1.2.3 (sur n'importe quelle branche) : release versionnée et conservée.
 on:
   push:
@@ -27,7 +27,7 @@ jobs:
         with:
           fetch-depth: 0 # la version dépend des étiquettes
       - id: meta
-        run: sh scripts/release-meta.sh "$GITHUB_REF_TYPE" "$GITHUB_REF_NAME" "$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+        run: sh scripts/release-meta.sh "$GITHUB_REF_TYPE" "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
@@ -88,6 +88,9 @@ jobs:
     name: Release GitHub
     needs: [test, package]
     runs-on: ubuntu-latest
+    # Deux branches publient la même préversion : une publication à la fois.
+    concurrency:
+      group: publish-${{ needs.test.outputs.tag }}
     permissions:
       contents: write
     env:
