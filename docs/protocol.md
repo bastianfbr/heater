@@ -22,7 +22,7 @@ Légende : **[Observé]** mesuré sur ton appareil · **[Source]** code communau
 | `/sys/dev/info` | GET | non | identité (nom, modèle, ids) | [Observé] |
 | `/sys/dev/sync` | POST | non | échange d'un compteur de session | [Observé] |
 | `/sys/dev/status` | GET + Observe | oui | état complet puis notifications | [Observé] |
-| `/sys/dev/control` | POST | oui | commandes | [Observé] pour l'oscillation, la consigne et les modes Moyen et Bas ; [Source], non testé pour le reste |
+| `/sys/dev/control` | POST | oui | commandes | [Observé] pour l'oscillation, la consigne et les cinq modes ; [Source], non testé pour le reste |
 | `/.well-known/core` | GET | | répond 4.04 : pas de catalogue | [Observé] |
 
 **Découverte [Observé]** : un `GET /sys/dev/info` en broadcast reçoit une réponse. Le multicast CoAP 224.0.1.187 n'en reçoit pas.
@@ -67,9 +67,9 @@ réessaie qu'une fois (D-009).
 
 **Essai des modes, 6 décembre 2026 [Observé]** (même firmware, boutons du volet lancé avec `--essai`) :
 
-- Le chauffage allumé en mode Bas, un clic sur Moyen (`D0310A` 3, `D0310C` 67) puis un clic sur Bas (`D0310A` 3, `D0310C` 66) : les deux fois, le volet a affiché « Confirmé », c'est-à-dire que l'état annoncé reflétait le mode demandé.
-- Non essayés : Auto+, Fort et Ventilation (commandes de la source, [Source]) ; la commande de mode sur un appareil éteint (elle l'allumerait [Supposé], les boutons sont donc désactivés à l'arrêt).
-- Non noté : la réaction visible de l'appareil et la poursuite des mises à jour pendant 2 minutes.
+- Le chauffage allumé en mode Bas, un clic à la fois sur Moyen, Fort, Auto+ et Ventilation, avec un retour à Bas entre chaque : à chaque clic, le volet a affiché « Confirmé », c'est-à-dire que l'état annoncé reflétait le mode demandé. Les cinq combinaisons du tableau ci-dessous sont donc acceptées par le firmware 0.3.9.
+- Non essayée : la commande de mode sur un appareil éteint (elle l'allumerait [Supposé], les boutons sont donc désactivés à l'arrêt).
+- Non noté : la réaction visible de l'appareil pour chaque mode, le mode affiché par l'appareil à la fin de l'essai (retour à Bas indiqué par l'utilisateur) et la poursuite des mises à jour pendant 2 minutes.
 
 ### 2.3 Cloud (non observé)
 
@@ -106,7 +106,7 @@ Valeurs lues : chauffage allumé, mode bas, consigne 20, oscillation active, env
 | `D03240` | code erreur | 0 = aucun ; autres codes non documentés | 0 | lecture |
 | `D0310D` | vitesse ventilateur | sans effet connu sur la série 3000 | 1 | à éviter |
 
-Combinaisons de mode (avec `D03102: 1`) ; Bas et Moyen [Observé], les autres [Source] :
+Combinaisons de mode (avec `D03102: 1`)  [Observé] :
 
 | Mode | `D0310A` | `D0310C` |
 |---|---|---|
