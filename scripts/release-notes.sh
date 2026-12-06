@@ -40,7 +40,7 @@ section() { # <titre> <types séparés par |>
 if [ "$GITHUB_REF_TYPE" != tag ]; then
   cat <<MD
 > [!WARNING]
-> Préversion construite depuis la branche \`$GITHUB_REF_NAME\`. Seules les 5 dernières sont conservées.
+> Préversion construite depuis la branche \`$GITHUB_REF_NAME\`. Elle n'est pas la version stable.
 
 MD
 fi
