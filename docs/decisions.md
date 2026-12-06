@@ -25,7 +25,7 @@ témoins : verrou enfant, bips et minuterie.
 
 ## D-007 : releases automatiques depuis toute branche
 Chaque branche poussée produit une préversion `vX.Y.Z-preview`, puis `-2`, `-3`…
-(les 5 dernières sont gardées), `X.Y.Z` venant au besoin du fichier `version-cible` ; les versions stables viennent des étiquettes `vX.Y.Z`. Toutes
+(toutes sont gardées), `X.Y.Z` venant au besoin du fichier `version-cible` ; les versions stables viennent des étiquettes `vX.Y.Z`. Toutes
 s'intitulent « Heater <étiquette> ». La compilation Windows vit dans `release.yml` pour ne pas la
 payer deux fois.
 
