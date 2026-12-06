@@ -17,14 +17,14 @@ public sealed partial class FlyoutWindow : Window
     {
         InitializeComponent();
         Title = "Chauffage";
-        _placement = new FlyoutPlacement(this, width: 360, height: send is null ? 420 : 450); // le curseur gradué est plus haut
+        _placement = new FlyoutPlacement(this, width: 360, height: send is null ? 420 : 480); // le curseur gradué est plus haut
         var oscillation = send is null ? null
             : new CommandTile("Oscillation", s => s.Oscillating, HeaterCommand.Oscillation, send, text => FooterText.Text = text);
         if (send is not null)
         {
             FooterText.Text = "Mode essai";
             _target = new TargetControl(TargetHost, TargetBar, TargetText, send, text => FooterText.Text = text);
-            TargetLabel.Text = "Consigne (15–30 °C, agit en Auto+)";
+            TargetLabel.Text = "Consigne";
         }
         _indicators = new Indicators(Modes, Tiles, oscillation);
 

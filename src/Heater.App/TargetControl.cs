@@ -4,12 +4,14 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 
 namespace Heater.App;
 
 /// <summary>
-/// Curseur de consigne (1 à 37 °C). Il ne commande qu'au relâchement (souris, doigt ou
-/// clavier) et revient toujours à la consigne annoncée par le chauffage (D-009).
+/// Curseur de consigne (15 à 30 °C, un cran par degré). Il ne commande qu'au relâchement
+/// (souris, doigt ou clavier) ou au clic sur une graduation, et revient toujours à la
+/// consigne annoncée par le chauffage (D-009).
 /// </summary>
 internal sealed class TargetControl
 {
@@ -22,10 +24,12 @@ internal sealed class TargetControl
     internal const int Lowest = 15, Highest = 30;
 
     private readonly Slider _slider;
-    private readonly TextBlock _text;
+    private readonly TickRow _ticks;
+    private readonly TextBlock _text, _hint;
     private readonly Func<HeaterCommand, Task<CommandOutcome>> _send;
     private readonly Action<string> _report;
     private HeaterState? _state;
+    private Brush _accent = Palette.Solid(0xC9C9C9);
     private bool _sending, _updating, _dirty;
 
     public TargetControl(Grid host, ProgressBar bar, TextBlock text, Func<HeaterCommand, Task<CommandOutcome>> send, Action<string> report)
@@ -36,13 +40,17 @@ internal sealed class TargetControl
         _slider = new Slider
         {
             Minimum = Lowest, Maximum = Highest, StepFrequency = 1,
-            TickFrequency = 1, TickPlacement = TickPlacement.BottomRight,
             SnapsTo = SliderSnapsTo.StepValues, IsEnabled = false,
         };
-        _slider.Resources["SliderTickBarFill"] = Palette.Solid(0xA0A0A0);
+        _ticks = new TickRow(Lowest, Highest, v => _ = PickAsync(v));
+        _hint = new TextBlock { FontSize = 12, Foreground = Palette.Solid(0xC5C5C5), Margin = new Thickness(0, 4, 0, 0) };
         AutomationProperties.SetName(_slider, "Consigne");
-        host.Children.Add(_slider);
         bar.Visibility = Visibility.Collapsed;
+        for (var row = 0; row < 3; row++) host.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        Grid.SetRow(_ticks.Element, 1);
+        Grid.SetRow(_hint, 2);
+        _ticks.Element.Margin = new Thickness(0, -4, 0, 0);
+        foreach (var element in new UIElement[] { _slider, _ticks.Element, _hint }) host.Children.Add(element);
 
         // Écrire Value depuis le code ne passe pas par ces gestes : rien ne part.
         _slider.ValueChanged += (_, _) =>
@@ -67,8 +75,18 @@ internal sealed class TargetControl
     public void Show(HeaterState? state, Palette palette)
     {
         _state = state;
+        _accent = palette.Accent;
         foreach (var key in AccentKeys) _slider.Resources[key] = palette.Accent;
         Refresh();
+    }
+
+    /// <summary>Clic sur une graduation : même chemin que le relâchement du curseur.</summary>
+    private async Task PickAsync(int value)
+    {
+        if (_sending || _state is not { IsOn: true }) return;
+        _slider.Value = value;
+        _dirty = true;
+        await CommitAsync();
     }
 
     private async Task CommitAsync()
@@ -116,5 +134,7 @@ internal sealed class TargetControl
         var shown = _dirty || _sending ? (int)Math.Round(_slider.Value) : _state?.TargetTemperature;
         _text.Text = _state is null || shown is null ? "–" : $"{shown} °C";
         AutomationProperties.SetName(_slider, $"Consigne : {_text.Text}");
+        _ticks.Show(shown, _slider.IsEnabled, _accent);
+        _hint.Text = _state?.Mode == HeaterMode.AutoPlus ? $"De {Lowest} à {Highest} °C" : "La consigne s’applique en mode Auto+";
     }
 }
