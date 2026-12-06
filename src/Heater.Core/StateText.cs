@@ -24,6 +24,15 @@ public static class StateText
         },
     };
 
+    public static string Outcome(CommandOutcome outcome) => outcome switch
+    {
+        CommandOutcome.Confirmed => "confirmée",
+        CommandOutcome.Unconfirmed => "sans effet constaté",
+        CommandOutcome.Failed => "sans réponse",
+        CommandOutcome.Unavailable => "chauffage hors de portée",
+        _ => "une commande est déjà en cours",
+    };
+
     /// <summary>Index 2 = 1 h … 13 = 12 h (table communautaire).</summary>
     public static string Timer(HeaterState s)
     {

@@ -89,6 +89,9 @@ await using (var fake = new FakeHeater(new IPEndPoint(IPAddress.Loopback, 0), Ti
     Check("recherche à nouveau un chauffage silencieux", states == 2 && searches >= 3);
 }
 
+Check("un texte par résultat de commande",
+    Enum.GetValues<CommandOutcome>().Select(StateText.Outcome).Distinct().Count() == Enum.GetValues<CommandOutcome>().Length);
+
 await CommandTests.RunAsync(Check);
 
 Console.WriteLine(failures == 0 ? "Tous les tests passent." : $"{failures} échec(s).");

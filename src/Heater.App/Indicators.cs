@@ -5,14 +5,17 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace Heater.App;
 
-/// <summary>Modes et réglages affichés comme témoins, volontairement non cliquables.</summary>
+/// <summary>Modes et réglages affichés comme témoins, sauf les tuiles passées en commande.</summary>
 internal sealed class Indicators
 {
     private readonly List<(HeaterMode Mode, string Name, Border Box, TextBlock Text)> _modes = [];
     private readonly List<(string Name, Func<HeaterState, bool> Read, Border Box, TextBlock Status)> _tiles = [];
 
-    public Indicators(Grid modes, Grid tiles)
+    private readonly CommandTile? _oscillation;
+
+    public Indicators(Grid modes, Grid tiles, CommandTile? oscillation = null)
     {
+        _oscillation = oscillation;
         foreach (var (mode, label, name) in new[]
         {
             (HeaterMode.AutoPlus, "Auto+", "Auto+"), (HeaterMode.Low, "Bas", "Chauffe basse"),
@@ -29,6 +32,11 @@ internal sealed class Indicators
             ("Oscillation", s => s.Oscillating), ("Verrou enfant", s => s.ChildLock), ("Bips sonores", s => s.Beep),
         })
         {
+            if (oscillation is not null && tiles.Children.Count == 0)
+            {
+                Place(tiles, oscillation.Button);
+                continue;
+            }
             var status = Centered("–");
             var content = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             content.Children.Add(Centered(name));
@@ -46,6 +54,7 @@ internal sealed class Indicators
             text.Foreground = Palette.Solid(active ? 0x1A1A1A : 0xFFFFFF);
             AutomationProperties.SetName(text, active ? $"{name}, actif" : name);
         }
+        _oscillation?.Show(state, palette);
         foreach (var (name, read, box, status) in _tiles)
         {
             var on = state is not null && read(state);
@@ -56,7 +65,7 @@ internal sealed class Indicators
         }
     }
 
-    private static TextBlock Centered(string text) => new()
+    internal static TextBlock Centered(string text) => new()
     {
         Text = text, FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
     };
@@ -64,8 +73,13 @@ internal sealed class Indicators
     private static Border Add(Grid grid, UIElement child)
     {
         var box = new Border { CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1), Child = child };
-        Grid.SetColumn(box, grid.Children.Count);
-        grid.Children.Add(box);
+        Place(grid, box);
         return box;
+    }
+
+    private static void Place(Grid grid, FrameworkElement element)
+    {
+        Grid.SetColumn(element, grid.Children.Count);
+        grid.Children.Add(element);
     }
 }

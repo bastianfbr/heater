@@ -69,7 +69,7 @@ Pour essayer sans chauffage :
 \`\`\`
 
 > [!NOTE]
-> **Lecture seule** : l'application affiche l'état du chauffage et n'envoie aucune commande. Si rien n'apparaît, vérifier que le PC est sur le même réseau et que le pare-feu autorise l'application sur les réseaux privés.
+> **Sans option, lecture seule** : l'application affiche l'état et n'envoie aucune commande. L'option \`--essai\` active des commandes pas encore validées : à n'utiliser que devant le chauffage. Si rien n'apparaît, vérifier que le PC est sur le même réseau et que le pare-feu autorise l'application sur les réseaux privés.
 
 ## Changements${since:+ $since}
 MD

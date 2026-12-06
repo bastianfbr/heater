@@ -35,7 +35,9 @@
             <Grid x:Name="Tiles" Height="64" ColumnSpacing="8" ColumnDefinitions="*,*,*" />
         </StackPanel>
         <Grid Grid.Row="1" Background="#202020" Padding="16,0" ColumnDefinitions="*,Auto">
-            <TextBlock Text="Lecture seule" VerticalAlignment="Center" Opacity="0.75" />
+            <TextBlock x:Name="FooterText" Text="Lecture seule" VerticalAlignment="Center" Opacity="0.75"
+                       Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,0,8,0"
+                       AutomationProperties.LiveSetting="Polite" />
             <TextBlock x:Name="TimerText" Grid.Column="1" VerticalAlignment="Center" />
         </Grid>
     </Grid>
