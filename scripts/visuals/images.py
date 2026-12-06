@@ -12,7 +12,7 @@ LOGO = (VISUALS / "logo.svg").read_text()
 CSS = """<meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#161616;color:#fff;font:14px/20px 'Segoe UI Variable','Segoe UI',-apple-system,sans-serif;overflow:hidden}
-.v{width:360px;height:420px;background:#2c2c2c;border:1px solid #454545;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px #0008}
+.v{width:360px;height:480px;background:#2c2c2c;border:1px solid #454545;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px #0008}
 .b{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1}.r{display:flex;justify-content:space-between;align-items:center}
 .n{font-size:20px;line-height:28px;font-weight:600}.m{font-size:12px;color:#c5c5c5}
 .c{height:72px;border-radius:8px;border:1px solid;padding:0 16px}.t{font-size:40px;line-height:52px;font-weight:600}
@@ -29,6 +29,32 @@ STATES = {
 }
 
 
+def target(accent, value=19):
+    """Curseur de consigne de 15 à 30 °C avec un trait par degré (comme TickRow.cs)."""
+    frac = f"{value - 15}/15"
+    ticks = "".join(
+        f'<div style="position:absolute;top:0;left:calc(10px + (100% - 20px) * {i}/15 - 10px);width:20px;display:flex;flex-direction:column;align-items:center;gap:2px">'
+        f'<i style="display:block;width:{3 if 15 + i == value else 2}px;height:{14 if 15 + i == value else 11 if (15 + i) % 5 == 0 else 8}px;border-radius:1px;background:{accent if 15 + i == value else "#a0a0a0"}"></i>'
+        f'<span style="font-size:11px;line-height:14px;color:{accent if 15 + i == value else "#c5c5c5"}">{15 + i if (15 + i) % 5 == 0 or 15 + i == value else ""}</span></div>'
+        for i in range(16))
+    return (f'<div><div class="r"><span>Consigne</span><b>{value} °C</b></div>'
+            f'<div style="position:relative;height:32px"><div style="position:absolute;left:0;right:0;top:14px;height:4px;border-radius:2px;background:#8b8b8b"></div>'
+            f'<div style="position:absolute;left:0;top:14px;height:4px;border-radius:2px;background:{accent};width:calc(10px + (100% - 20px) * {frac})"></div>'
+            f'<div style="position:absolute;top:6px;left:calc((100% - 20px) * {frac});width:20px;height:20px;border-radius:50%;background:#454545;display:grid;place-items:center">'
+            f'<i style="width:10px;height:10px;border-radius:50%;background:{accent}"></i></div></div>'
+            f'<div style="position:relative;height:34px;margin-top:-4px">{ticks}</div></div>')
+
+
+def switch(accent, on):
+    """Interrupteur marche/arrêt avec son texte."""
+    track = (f"background:{accent};border:1px solid {accent};justify-content:flex-end" if on
+             else "background:transparent;border:1px solid #a0a0a0;justify-content:flex-start")
+    knob = "#1a1a1a" if on else "#c5c5c5"
+    return (f'<div style="display:flex;align-items:center;gap:12px"><span>{"Allumé" if on else "Éteint"}</span>'
+            f'<span style="width:40px;height:20px;border-radius:10px;display:flex;align-items:center;padding:0 3px;{track}">'
+            f'<i style="width:12px;height:12px;border-radius:6px;background:{knob}"></i></span></div>')
+
+
 def flyout(state):
     accent, tint, edge, power, status, active = STATES[state]
     modes = "".join(
@@ -38,11 +64,11 @@ def flyout(state):
         f'<div style="{f"background:#404040;border-color:{accent}" if on else ""}"><span>{n}</span><span>{"Activé" if on else "Désactivé"}</span></div>'
         for n, on in [("Oscillation", True), ("Verrou enfant", False), ("Bips sonores", True)])
     return f"""<div class="v"><div class="b">
-<div class="r"><div><div class="n">Salon</div><div class="m">Mis à jour à 18:30:00</div></div><div>{power}</div></div>
+<div class="r"><div><div class="n">Salon</div><div class="m">Mis à jour à 18:30:00</div></div>{switch(accent, power == "Allumé")}</div>
 <div class="r c" style="background:{tint};border-color:{edge}"><div class="t">18,5°</div><div class="s" style="color:{accent}">{status}</div></div>
-<div><div class="r"><span>Consigne</span><b>19 °C</b></div><div class="bar" style="margin-top:8px"><i style="background:{accent}"></i></div></div>
+{target(accent)}
 <div class="g">{modes}</div><div class="k">{tiles}</div></div>
-<div class="r f"><span style="color:#c5c5c5">Lecture seule</span><span>Minuterie : Désactivée</span></div></div>"""
+<div class="r f"><span></span><span>Minuterie : Désactivée</span></div></div>"""
 
 
 def render(name, width, height, body, scale=2):
@@ -63,7 +89,7 @@ render("banniere.png", 1280, 520, f"""<div style="width:1280px;height:520px;disp
 <div style="font-size:20px;color:#FF8C42;font-weight:600">En local · sans compte · sans cloud</div></div>{flyout("Chauffe")}</div>""")
 
 cells = "".join(f'<div style="display:flex;flex-direction:column;gap:14px;align-items:center">{flyout(s)}<div style="font-size:18px;font-weight:600">{s}</div></div>' for s in STATES)
-render("apercu.png", 1600, 540, f'<div style="width:1600px;height:540px;display:flex;justify-content:center;align-items:center;gap:32px">{cells}</div>')
+render("apercu.png", 1600, 600, f'<div style="width:1600px;height:600px;display:flex;justify-content:center;align-items:center;gap:32px">{cells}</div>')
 # Aperçu social du dépôt : 1280x640 exactement, à téléverser dans les réglages GitHub.
 render("cover.png", 1280, 640, f"""<div style="width:1280px;height:640px;display:flex;align-items:center;justify-content:space-between;padding:0 80px;background:radial-gradient(circle at 80% 50%,#3a281c,#161616 55%)">
 <div style="display:flex;flex-direction:column;gap:22px;max-width:600px">{logo}
