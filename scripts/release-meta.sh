@@ -1,6 +1,7 @@
 #!/bin/sh
 # Calcule l'étiquette et la version. Usage : release-meta.sh <branch|tag> <nom>
-# Étiquette poussée : reprise telle quelle. Branche : vX.Y.Z-preview,
+# Étiquette poussée : reprise telle quelle. Branche : vX.Y.Z-preview, puis
+# vX.Y.Z-preview-2, -3, etc.,
 # où X.Y.Z suit la dernière version stable (0.1.0 s'il n'y en a aucune),
 # ou vaut la version du fichier version-cible quand elle est plus grande.
 set -eu
@@ -28,6 +29,12 @@ else
     next=$(printf '%s\n%s\n' "$next" "$target" | sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1)
   fi
   version=$next-preview
+  # Rang le plus haut déjà publié pour cette version (sans suffixe : 1).
+  rank=$(git tag --list "v$version" "v$version-*" |
+    sed -n "s/^v$version\$/1/p; s/^v$version-\([0-9][0-9]*\)\$/\1/p" | sort -n | tail -n 1)
+  if [ -n "$rank" ]; then
+    version=$version-$((rank + 1))
+  fi
 fi
 echo "version=$version"
 echo "tag=v$version"

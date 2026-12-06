@@ -1,6 +1,6 @@
 name: Release
 
-# Toute branche poussée : préversion unique vX.Y.Z-preview, remplacée à chaque fois.
+# Toute branche poussée : préversion vX.Y.Z-preview, puis -2, -3… (les 5 dernières sont gardées).
 # Étiquette v1.2.3 (sur n'importe quelle branche) : release versionnée et conservée.
 on:
   push:
@@ -10,7 +10,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: release-${{ github.ref }}
+  # Les préversions se numérotent l'une après l'autre, toutes branches confondues.
+  group: release-${{ github.ref_type == 'tag' && github.ref || 'preview' }}
 
 permissions:
   contents: read
@@ -88,9 +89,6 @@ jobs:
     name: Release GitHub
     needs: [test, package]
     runs-on: ubuntu-latest
-    # Deux branches publient la même préversion : une publication à la fois.
-    concurrency:
-      group: publish-${{ needs.test.outputs.tag }}
     permissions:
       contents: write
     env:
