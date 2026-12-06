@@ -22,10 +22,10 @@ public partial class App : Application
             _fake = new FakeHeater(new IPEndPoint(IPAddress.Loopback, 0), TimeSpan.FromSeconds(2));
 
         var monitor = new HeaterMonitor(LocateAsync);
-        // --essai : active les commandes pas encore validées sur l'appareil (D-009).
-        Func<HeaterCommand, Task<CommandOutcome>>? send = Environment.GetCommandLineArgs().Contains("--essai")
-            ? command => Task.Run(() => monitor.SendAsync(command, _stop.Token))
-            : null;
+        // Les commandes essayées sur l'appareil sont actives (D-009). --lecture-seule les retire.
+        Func<HeaterCommand, Task<CommandOutcome>>? send = Environment.GetCommandLineArgs().Contains("--lecture-seule")
+            ? null
+            : command => Task.Run(() => monitor.SendAsync(command, _stop.Token));
         _flyout = new FlyoutWindow(send);
         _tray = new TrayIcon(_flyout.Toggle, QuitAsync);
         var ui = DispatcherQueue.GetForCurrentThread();

@@ -5,7 +5,7 @@ using Windows.System;
 
 namespace Heater.App;
 
-/// <summary>Volet C2. Sans moyen d'envoi, il affiche et ne commande rien.</summary>
+/// <summary>Volet C2. Sans moyen d'envoi (option --lecture-seule), il affiche et ne commande rien.</summary>
 public sealed partial class FlyoutWindow : Window
 {
     private readonly FlyoutPlacement _placement;
@@ -23,7 +23,7 @@ public sealed partial class FlyoutWindow : Window
             : new CommandTile("Oscillation", s => s.Oscillating, HeaterCommand.Oscillation, send, text => FooterText.Text = text);
         if (send is not null)
         {
-            FooterText.Text = "Mode essai";
+            FooterText.Text = "";
             _target = new TargetControl(TargetHost, TargetBar, TargetText, send, text => FooterText.Text = text);
             TargetLabel.Text = "Consigne";
             _power = new PowerSwitch(PowerHost, PowerText, send, text => FooterText.Text = text);
