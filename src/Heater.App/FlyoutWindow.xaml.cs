@@ -26,7 +26,8 @@ public sealed partial class FlyoutWindow : Window
             _target = new TargetControl(TargetHost, TargetBar, TargetText, send, text => FooterText.Text = text);
             TargetLabel.Text = "Consigne";
         }
-        _indicators = new Indicators(Modes, Tiles, oscillation);
+        _indicators = new Indicators(Modes, Tiles, oscillation,
+            send is null ? null : grid => new ModeButtons(grid, send, text => FooterText.Text = text));
 
         Activated += (_, e) =>
         {
