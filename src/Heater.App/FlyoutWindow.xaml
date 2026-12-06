@@ -14,7 +14,9 @@
                     <TextBlock x:Name="NameText" Style="{StaticResource SubtitleTextBlockStyle}" TextTrimming="CharacterEllipsis" />
                     <TextBlock x:Name="LinkText" Style="{StaticResource CaptionTextBlockStyle}" Opacity="0.75" />
                 </StackPanel>
-                <TextBlock x:Name="PowerText" Grid.Column="1" VerticalAlignment="Center" />
+                <Grid x:Name="PowerHost" Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock x:Name="PowerText" VerticalAlignment="Center" />
+                </Grid>
             </Grid>
             <Border x:Name="Card" Height="72" CornerRadius="8" BorderThickness="1" Padding="16,0">
                 <Grid ColumnDefinitions="Auto,*">
