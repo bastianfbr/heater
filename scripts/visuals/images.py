@@ -4,11 +4,12 @@ import pathlib
 import subprocess
 import sys
 import tempfile
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 VISUALS = ROOT / "docs/visuels"
 CHROME = sys.argv[1] if len(sys.argv) > 1 else "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-LOGO = (VISUALS / "logo.svg").read_text()
+LOGO = (VISUALS / "logo.svg").read_text(encoding="utf-8")
 CSS = """<meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#161616;color:#fff;font:14px/20px 'Segoe UI Variable','Segoe UI',-apple-system,sans-serif;overflow:hidden}
@@ -72,13 +73,22 @@ def flyout(state):
 
 
 def render(name, width, height, body, scale=2):
-    with tempfile.TemporaryDirectory() as tmp:
+    # Sous Windows, le navigateur peut tenir son profil quelques instants après la capture.
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         page = pathlib.Path(tmp) / "page.html"
-        page.write_text(CSS + body)
-        subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={tmp}/profile",
-                        f"--force-device-scale-factor={scale}", f"--window-size={width},{height}",
-                        f"--screenshot={VISUALS / name}", page.as_uri()],
-                       check=True, capture_output=True, timeout=60)
+        page.write_text(CSS + body, encoding="utf-8")
+        out = VISUALS / name
+        before = out.stat().st_mtime if out.exists() else 0
+        run = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={tmp}/profile",
+                              f"--force-device-scale-factor={scale}", f"--window-size={width},{height}",
+                              "--virtual-time-budget=3000", f"--screenshot={out}", page.as_uri()],
+                             check=True, capture_output=True, timeout=60)
+        for _ in range(50):  # la capture peut arriver après la fin du processus
+            if out.exists() and out.stat().st_mtime != before:
+                break
+            time.sleep(0.2)
+        if not out.exists() or out.stat().st_mtime == before:
+            sys.exit(f"{name} non écrit (code {run.returncode}) : {run.stderr.decode(errors='replace')[-400:]}")
 
 
 logo = LOGO.replace('width="256" height="256"', 'width="96" height="96"')
