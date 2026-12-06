@@ -13,22 +13,25 @@ download() { # <runtime>
   printf '[**%s**](%s/releases/download/%s/%s) (%s Mo)' "$file" "$repo" "$TAG" "$file" "$size"
 }
 
-# Plage des changements : depuis la version précédente, ou depuis main pour une préversion.
+# Plage des changements. Version stable : depuis la stable précédente. Préversion :
+# depuis la dernière release, préversion comprise, présente dans son historique.
 if [ "$GITHUB_REF_TYPE" = tag ]; then
   previous=$(git describe --tags --match 'v[0-9]*' --exclude '*-*' --abbrev=0 "$GITHUB_SHA^" 2>/dev/null || true)
-  range=${previous:+$previous..}$GITHUB_SHA
-  since=${previous:+"depuis $previous"}
-elif [ "$GITHUB_REF_NAME" != main ] && git rev-parse -q --verify origin/main >/dev/null; then
-  range=origin/main..$GITHUB_SHA
-  since="par rapport à main"
+else
+  previous=$(git describe --tags --match 'v[0-9]*' --abbrev=0 "$GITHUB_SHA^" 2>/dev/null || true)
+fi
+if [ -n "$previous" ]; then
+  range=$previous..$GITHUB_SHA
+  since="depuis [$previous]($repo/compare/$previous...$TAG)"
 else
   range="-15 $GITHUB_SHA"
-  since="les plus récents"
+  since=""
 fi
 
 section() { # <titre> <types séparés par |>
   # shellcheck disable=SC2086
   lines=$(git log --no-merges --format='%h %s' $range |
+    sed 's/ *\[skip ci\]//' |
     grep -E "^[0-9a-f]+ ($2)(\([a-z0-9-]+\))?!?: " |
     sed -E "s#^([0-9a-f]+) [a-z]+(\(([a-z0-9-]+)\))?!?: (.*)#- **\3** · \4 ([\1]($repo/commit/\1))#; s/^- \*\*\*\* · /- /" || true)
   [ -z "$lines" ] || printf '\n### %s\n\n%s\n' "$1" "$lines"
@@ -71,11 +74,18 @@ Pour essayer sans chauffage :
 ## Changements${since:+ $since}
 MD
 
-section "Nouveautés" "feat"
-section "Corrections" "fix"
-section "Performances" "perf"
-section "Sous le capot" "refactor|build|ci|test|chore|revert"
-section "Documentation" "docs"
+changes=$(
+  section "Nouveautés" "feat"
+  section "Corrections" "fix"
+  section "Performances" "perf"
+  section "Sous le capot" "refactor|build|ci|test|chore|revert"
+  section "Documentation" "docs"
+)
+if [ -n "$changes" ]; then
+  printf '%s\n' "$changes" | sed '1{/^$/d;}' | { echo; cat; }
+else
+  printf '\nAucun changement à lister.\n'
+fi
 
 cat <<MD
 
